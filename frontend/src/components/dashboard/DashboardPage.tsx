@@ -1,0 +1,25 @@
+"use client";
+import { useState } from "react";
+import { Mic, TrendingUp, Clock3, Target, ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import Sidebar from "@/components/dashboard/Sidebar";
+import DashboardHeader from "@/components/dashboard/DashboardHeader";
+import StatCard from "@/components/dashboard/StatCard";
+import ProgressChart from "@/components/dashboard/ProgressChart";
+import SkillBars from "@/components/dashboard/SkillBars";
+import TopicCards from "@/components/dashboard/TopicCards";
+import RecentHistory from "@/components/dashboard/RecentHistory";
+import SoundOrb from "@/components/ui/SoundOrb";
+
+export default function DashboardPage() {
+  const [hasData, setHasData] = useState(true);
+  return <div className="min-h-screen md:flex"><Sidebar/><main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6"><div className="mx-auto max-w-[1500px]"><DashboardHeader/>
+    <section className="mb-5 flex flex-col justify-between gap-5 rounded-2xl border border-[#D9E0FF] bg-[#EEF1FF] p-5 sm:flex-row sm:items-center sm:p-6 lg:px-6 lg:py-7"><div className="max-w-3xl"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-primary">{hasData ? "LỘ TRÌNH CỦA BẠN" : "BẮT ĐẦU HÀNH TRÌNH"}</p><h2 className="text-xl font-bold sm:text-2xl">{hasData ? "Tiếp tục luyện tập" : "Hãy bắt đầu buổi phỏng vấn đầu tiên"}</h2>{hasData && <p className="mt-2 text-sm font-semibold">Backend Developer <span className="ml-2 rounded-full bg-white px-2 py-1 text-[10px] font-medium text-brand-primary">Junior</span></p>}<p className="mt-3 text-sm leading-6 text-text-muted">{hasData ? "Lần luyện gần nhất: 2 ngày trước · Điểm gần nhất: 78/100" : "Hoàn thành một buổi luyện tập để Smart Interview có thể phân tích năng lực và xây dựng lộ trình phù hợp với bạn."}</p><div className="mt-4 flex flex-wrap gap-3"><Link href="/interview" className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover">Bắt đầu phỏng vấn</Link>{hasData && <Link href="/interview/setup" className="inline-flex items-center justify-center rounded-xl border border-border-soft bg-white px-5 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50">Thiết lập buổi mới</Link>}</div></div><div className="hidden shrink-0 pr-3 sm:block"><SoundOrb size="lg"/></div></section>
+    <div className="mb-5 flex justify-end"><button onClick={() => setHasData((value) => !value)} className="text-xs font-medium text-brand-primary underline underline-offset-4">Xem trạng thái {hasData ? "chưa có dữ liệu" : "đã có dữ liệu"}</button></div>
+    <section className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Tổng số buổi" value={hasData ? "12" : "--"} hint={hasData ? "Buổi phỏng vấn" : "Chưa có dữ liệu"} icon={Mic}/><StatCard label="Điểm trung bình" value={hasData ? "78/100" : "--"} hint={hasData ? "+8% so với tháng trước" : "Chưa có dữ liệu"} icon={TrendingUp} positive/><StatCard label="Thời gian luyện tập" value={hasData ? "4h 32m" : "--"} hint={hasData ? "Tổng thời gian" : "Chưa có dữ liệu"} icon={Clock3}/><StatCard label="Chủ đề cần cải thiện" value={hasData ? "03" : "--"} hint={hasData ? "Cần luyện thêm" : "Chưa có dữ liệu"} icon={Target}/></section>
+    <section className="mb-5 grid gap-5 xl:grid-cols-[1.45fr_1fr]"><article className="rounded-2xl border border-border-soft bg-white p-5 sm:p-[22px]"><div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold">Tiến bộ của bạn</h2><p className="mt-2 text-xs text-text-muted">Điểm phỏng vấn trong 6 buổi gần nhất</p></div><span className="rounded-full bg-[#EEF1FF] px-3 py-2 text-[10px] font-semibold text-brand-primary">{hasData ? "6 buổi gần nhất" : "Chưa có dữ liệu"}</span></div><ProgressChart empty={!hasData}/></article><article className="rounded-2xl border border-border-soft bg-white p-5 sm:p-[22px]"><h2 className="mb-5 text-lg font-bold">Năng lực phỏng vấn</h2><SkillBars empty={!hasData}/></article></section>
+    <div className="mb-5"><TopicCards empty={!hasData}/></div><RecentHistory empty={!hasData}/>
+    <section className="mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border-soft bg-white p-5 sm:flex-row sm:items-center"><div className="flex items-start gap-3"><span className="rounded-xl bg-[#EEF1FF] p-2.5 text-brand-primary"><Sparkles size={19}/></span><div><h2 className="font-bold">AI đề xuất cho bạn</h2><p className="mt-1 text-sm leading-6 text-text-muted">{hasData ? "Hãy luyện thêm System Design để cải thiện kết quả phỏng vấn tiếp theo." : "Hoàn thành buổi đầu tiên để nhận đề xuất luyện tập cá nhân hóa."}</p></div></div><Link href="/interview" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-primary">Luyện tập ngay <ArrowRight size={16}/></Link></section>
+    <p className="mt-6 text-center text-xs text-slate-400">© 2026 Smart Interview · Từng buổi luyện tập, một bước tiến mới.</p>
+  </div></main></div>;
+}

@@ -1,0 +1,4 @@
+const skills = [{ label: "Content", value: 82 }, { label: "Semantic Relevance", value: 86 }, { label: "Keyword Coverage", value: 74 }, { label: "Speaking", value: 79 }, { label: "Voice Delivery", value: 81 }];
+export default function SkillBars({ empty = false }: { empty?: boolean }) {
+  return <div className="space-y-[17px]">{skills.map((skill) => <div key={skill.label}><div className="mb-1.5 flex items-center justify-between gap-3 text-xs"><span className="text-text-muted">{skill.label}</span><span className="font-semibold text-text-main">{empty ? "--" : `${skill.value}%`}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-[#EEF1FF]"><div className="h-full rounded-full bg-brand-primary transition-all" style={{ width: `${empty ? 0 : skill.value}%` }}/></div></div>)}<p className="pt-1 text-xs text-brand-primary">{empty ? "Kết quả sẽ xuất hiện sau buổi đầu tiên" : "Xem báo cáo chi tiết →"}</p></div>;
+}

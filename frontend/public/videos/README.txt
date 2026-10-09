@@ -1,0 +1,1 @@
+Video demo Smart Interview hiện đã được cung cấp tại smart-interview-demo.mp4. Đây là video giới thiệu giao diện dạng motion graphic minh họa, không phải bản ghi màn hình sản phẩm chạy thật. Bạn có thể thay bằng video demo thực tế của bạn và giữ nguyên tên file để không cần sửa code. Khuyến nghị MP4 H.264, tỷ lệ 16:9.
