@@ -66,13 +66,16 @@
 Hệ thống có 17 bảng trong script SQL (`smart_interview_db` tại `database/init.sql`):
 `users`, `fields`, `positions`, `topics`, `interview_topics`, `interview_types`, `interview_configs`, `cvs`, `questions`, `interview_sessions`, `session_topic_distributions`, `session_questions`, `answers`, `transcripts`, `audio_analysis`, `evaluations`, `session_reports`.
 
-**Có 2 điểm cần lưu ý để thảo luận với người dùng khi thiết kế đến bảng `questions` và `evaluations`**:
+**Có 3 điểm cần lưu ý để thảo luận với người dùng khi thiết kế đến bảng `questions`, đóng góp câu hỏi và `evaluations`**:
 1. **Bảng `questions`**:
    - Trong tài liệu đặc tả (Mục 4.4) đề xuất quan hệ `N-N` qua `question_positions` và `question_topics`.
    - Trong file SQL hiện tại đang thiết kế quan hệ `1-N` trực tiếp (`topic_id`, `position_id` nằm trong bảng `questions`).
 2. **Bảng `evaluations`**:
    - Trong đặc tả (Mục 5.4, 7.1, 11) quy định chấm theo `content_score`, `semantic_score`, `keyword_score`, `completeness_score`, `audio_score`, `final_score`, kèm `evidence`, `model_version`, `rubric_version` và **không** suy luận tính cách (`personality_label`).
    - Trong file SQL hiện tại vẫn còn các cột cũ (`politeness_score`, `positivity_score`, `coherence_score`, `personality_label`).
+3. **Luồng đóng góp câu hỏi cộng đồng & kiểm duyệt (`DEC-005`)**:
+   - Mọi user đã đăng ký đều được gửi câu hỏi (`PENDING_REVIEW`); người đóng góp **không** được tự duyệt; người dùng phải xác nhận/chỉnh sửa từng trường metadata AI gợi ý trước khi gửi.
+   - Cần lưu `contributor_id`, `suggested_metadata` (không ghi đè mất), `confirmed_metadata`, `status` (`PENDING_REVIEW`/`APPROVED`/`REJECTED`), người duyệt, ghi chú, thời gian và lịch sử kiểm duyệt. Khi duyệt `APPROVED`, Spring Boot đưa vào Question Bank chính thức và đồng bộ embedding index sang FastAPI.
 
 ---
 

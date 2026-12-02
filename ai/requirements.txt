@@ -1,1 +1,6 @@
-# AI service Python dependencies
+# FastAPI Skeleton & Schema Validation (Tuần 3 - Task 1)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.7.0
+pydantic-settings>=2.6.0
+httpx>=0.27.0
