@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo Câu hỏi Tương tự — Smart Interview AI</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+  h1 { margin: 0 0 6px 0; font-size: 22px; }
+  .subtitle { color: #475569; margin-bottom: 18px; font-size: 13px; }
+  .notice { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 13px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; min-width: 165px; }
+  .card .label { font-size: 12px; color: #64748b; }
+  .card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  select, button { padding: 7px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; cursor: pointer; }
+  button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; vertical-align: top; font-size: 13px; }
+  th { background: #f1f5f9; font-weight: 600; color: #334155; }
+  td.num { text-align: center; white-space: nowrap; }
+  .qid { font-weight: 700; color: #1d4ed8; margin-bottom: 4px; font-size: 12px; }
+  .meta { color: #64748b; font-size: 11px; margin-top: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .badge.exact_or_near_duplicate { background: #fee2e2; color: #b91c1c; }
+  .badge.high_similarity { background: #fef3c7; color: #b45309; }
+  .badge.moderate_similarity { background: #e0f2fe; color: #0369a1; }
+  .badge.low_similarity { background: #f1f5f9; color: #475569; }
+  .fp-hint { margin-top: 6px; font-size: 11px; color: #b45309; background: #fffbeb; padding: 4px 6px; border-radius: 4px; }
+  .chk { display: block; font-size: 12px; margin-bottom: 4px; }
+  .note-input { width: 100%; min-width: 170px; box-sizing: border-box; font-family: inherit; font-size: 12px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>Báo cáo Đánh giá Câu hỏi Tương tự (Duplicate Detection — C.3)</h1>
+  <div class="subtitle">
+    Mô hình: <strong>intfloat/multilingual-e5-base</strong> | Tổng số câu trong chỉ mục: <strong>255</strong> |
+    Ngưỡng: Trùng rất cao &ge; 0.93, Cao &ge; 0.90, Trung bình &ge; 0.87 |
+    Xuất lúc: 2026-12-02 10:11 UTC
+  </div>
+  <div class="notice">
+    <strong>Nguyên tắc (DEC-005):</strong> Điểm cosine similarity chỉ là <strong>cảnh báo</strong> hỗ trợ người quản trị kiểm tra và hiệu chỉnh ngưỡng, tuyệt đối không tự động xóa hoặc từ chối câu hỏi.
+  </div>
+  <div class="cards">
+    <div class="card"><div class="label">Tổng cặp trong báo cáo</div><div class="val">100</div></div>
+    <div class="card"><div class="label">Trùng rất cao (&ge; 0.93)</div><div class="val" style="color:#b91c1c">3</div></div>
+    <div class="card"><div class="label">Tương đồng cao (&ge; 0.90)</div><div class="val" style="color:#b45309">97</div></div>
+    <div class="card"><div class="label">Tương đồng trung bình (&ge; 0.87)</div><div class="val" style="color:#0369a1">0</div></div>
+  </div>
+  <div class="controls">
+    <label for="levelFilter"><strong>Lọc theo mức độ:</strong></label>
+    <select id="levelFilter" onchange="filterRows()">
+      <option value="ALL">Tất cả (100)</option>
+      <option value="EXACT_OR_NEAR_DUPLICATE">Trùng rất cao (3)</option>
+      <option value="HIGH_SIMILARITY">Tương đồng cao (97)</option>
+      <option value="MODERATE_SIMILARITY">Tương đồng trung bình (0)</option>
+    </select>
+    <button class="primary" onclick="exportReviewedCsv()">Tải CSV kèm nhận xét đánh giá</button>
+  </div>
+  <table id="reportTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cosine / Nhóm</th>
+        <th>Câu hỏi A</th>
+        <th>Câu hỏi B</th>
+        <th>Phân tích nhanh</th>
+        <th>Đánh giá thủ công</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+            <tr data-level="EXACT_OR_NEAR_DUPLICATE">
+                <td class="num">1</td>
+                <td class="num">
+                    <strong>0.9457</strong><br>
+                    <span class="badge exact_or_near_duplicate">Trùng rất cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="EXACT_OR_NEAR_DUPLICATE">
+                <td class="num">2</td>
+                <td class="num">
+                    <strong>0.9346</strong><br>
+                    <span class="badge exact_or_near_duplicate">Trùng rất cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện rủi ro bảo mật nhưng đội phát triển cho rằng việc sửa sẽ làm chậm tiến độ dự án. Bạn đã thuyết phục và phối hợp tìm phương án dung hòa thế nào?</div>
+                    <div class="meta">Topics: SECURITY_FUNDAMENTALS, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="EXACT_OR_NEAR_DUPLICATE">
+                <td class="num">3</td>
+                <td class="num">
+                    <strong>0.9331</strong><br>
+                    <span class="badge exact_or_near_duplicate">Trùng rất cao</span>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">4</td>
+                <td class="num">
+                    <strong>0.9257</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_AUTH_001</div>
+                    <div>So sánh xác thực bằng Session-Cookie và JWT (JSON Web Token). Nêu ưu nhược điểm của từng cách.</div>
+                    <div class="meta">Topics: AUTHENTICATION, WEB, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">FE_STR_001</div>
+                    <div>So sánh LocalStorage, SessionStorage và Cookie trên trình duyệt về dung lượng, vòng đời và mức độ an toàn khi lưu thông tin xác thực.</div>
+                    <div class="meta">Topics: FRONTEND, WEB, AUTHENTICATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: AUTHENTICATION, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">5</td>
+                <td class="num">
+                    <strong>0.9251</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">6</td>
+                <td class="num">
+                    <strong>0.9245</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_NET_003</div>
+                    <div>HTTP và HTTPS khác nhau ở điểm nào? Vai trò của chứng chỉ SSL/TLS là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">NET_HTTP_001</div>
+                    <div>HTTP/2 cải tiến những điểm gì quan trọng so với HTTP/1.1? HTTP/3 khắc phục thêm vấn đề nào của HTTP/2?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">7</td>
+                <td class="num">
+                    <strong>0.9239</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DATA_ANA_001</div>
+                    <div>Trong phân tích dữ liệu, những vấn đề chất lượng dữ liệu (Data Quality) nào thường gặp nhất khi nhận bộ dữ liệu thô và quy trình làm sạch dữ liệu (Data Cleaning) của bạn gồm những bước nào?</div>
+                    <div class="meta">Topics: DATA_ANALYSIS</div>
+                </td>
+                <td>
+                    <div class="qid">DATA_ENG_005</div>
+                    <div>Khi xây dựng một quy trình kiểm thử chất lượng dữ liệu tự động (Automated Data Quality Checks) cho kho dữ liệu, bạn kiểm tra những chiều chất lượng nào?</div>
+                    <div class="meta">Topics: DATA_ENGINEERING, DATA_ANALYSIS, TESTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATA_ANALYSIS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">8</td>
+                <td class="num">
+                    <strong>0.9224</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">9</td>
+                <td class="num">
+                    <strong>0.9221</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">ML_FND_002</div>
+                    <div>Data Leakage (rò rỉ dữ liệu) trong Machine Learning là gì? Nêu ít nhất 2 ví dụ phổ biến gây Data Leakage khi tiền xử lý hoặc chia tập dữ liệu và cách phòng tránh.</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">OS_MEM_003</div>
+                    <div>Memory Leak (rò rỉ bộ nhớ) là gì? Ngay cả khi dùng ngôn ngữ có Garbage Collector (như Java, Python), vì sao vẫn có thể bị Memory Leak?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, JAVA, PYTHON</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">10</td>
+                <td class="num">
+                    <strong>0.9216</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_001</div>
+                    <div>Index trong cơ sở dữ liệu quan hệ (như MySQL InnoDB) hoạt động như thế nào? Vì sao không nên đánh index lên mọi cột?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">DB_IDX_001</div>
+                    <div>Phân biệt Clustered Index và Non-Clustered Index trong cơ sở dữ liệu quan hệ. Một bảng có thể có bao nhiêu Clustered Index?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SQL</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATABASE_FUNDAMENTALS, SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">11</td>
+                <td class="num">
+                    <strong>0.9198</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">DATA_BEH_001</div>
+                    <div>Kể về một lần kết quả phân tích dữ liệu hoặc mô hình AI của bạn đi ngược lại trực giác ban đầu của quản lý/khách hàng. Bạn đã trình bày bằng chứng và thuyết phục họ như thế nào?</div>
+                    <div class="meta">Topics: DATA_ANALYSIS, VISUALIZATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">12</td>
+                <td class="num">
+                    <strong>0.9188</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_BEH_001</div>
+                    <div>Kể về một lần bạn phải hỗ trợ một người dùng hoặc khách hàng đang rất bực bội vì sự cố kỹ thuật làm gián đoạn công việc gấp của họ. Bạn đã hạ nhiệt tình huống và xử lý ra sao?</div>
+                    <div class="meta">Topics: USER_SUPPORT, HELPDESK_OPERATIONS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: HELPDESK_OPERATIONS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">13</td>
+                <td class="num">
+                    <strong>0.9180</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">14</td>
+                <td class="num">
+                    <strong>0.9179</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">15</td>
+                <td class="num">
+                    <strong>0.9173</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_001</div>
+                    <div>Một máy tính để bàn của nhân viên nhấn nút nguồn nhưng quạt vẫn quay, màn hình không lên hình (No Display / không qua POST). Bạn kiểm tra và khoanh vùng lỗi phần cứng theo trình tự nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_003</div>
+                    <div>Một nhân viên báo máy tính không nhận màn hình rời thứ hai khi cắm qua dock USB-C (hoặc cáp HDMI). Bạn kiểm tra những nguyên nhân nào để xác định lỗi do cáp/dock, màn hình hay driver máy tính?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING, OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: HARDWARE_TROUBLESHOOTING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">16</td>
+                <td class="num">
+                    <strong>0.9172</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_001</div>
+                    <div>Một máy tính để bàn của nhân viên nhấn nút nguồn nhưng quạt vẫn quay, màn hình không lên hình (No Display / không qua POST). Bạn kiểm tra và khoanh vùng lỗi phần cứng theo trình tự nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_002</div>
+                    <div>Nhân viên phản ánh laptop công ty chạy rất nóng, quạt kêu to và tụt hiệu năng nặng khi họp video. Các nguyên nhân phần cứng phổ biến là gì và bạn kiểm tra chỉ số sức khỏe ổ cứng SSD/pin như thế nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: HARDWARE_TROUBLESHOOTING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">17</td>
+                <td class="num">
+                    <strong>0.9170</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện rủi ro bảo mật nhưng đội phát triển cho rằng việc sửa sẽ làm chậm tiến độ dự án. Bạn đã thuyết phục và phối hợp tìm phương án dung hòa thế nào?</div>
+                    <div class="meta">Topics: SECURITY_FUNDAMENTALS, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">18</td>
+                <td class="num">
+                    <strong>0.9169</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">NET_DNS_001</div>
+                    <div>Hệ thống DNS hoạt động như thế nào để phân giải tên miền thành địa chỉ IP? Vai trò của bản ghi A, CNAME và TTL là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">NET_IP_001</div>
+                    <div>Phân biệt địa chỉ IP Public và IP Private. Cơ chế NAT hoạt động ra sao để nhiều máy trong mạng nội bộ cùng truy cập Internet?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">19</td>
+                <td class="num">
+                    <strong>0.9167</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">DB_EXP_001</div>
+                    <div>Trong quá trình làm việc hoặc học tập, hãy kể về một câu truy vấn SQL hoặc cấu trúc bảng bạn từng tối ưu từ chậm thành nhanh. Bạn đã đo đạc và chứng minh cải thiện ra sao?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">20</td>
+                <td class="num">
+                    <strong>0.9167</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SCN_002</div>
+                    <div>Dịch vụ backend của bạn phải gọi sang một API bên thứ ba (như AI service hoặc cổng thanh toán) đôi khi bị chậm hoặc lỗi. Bạn thiết kế cơ chế gọi ra sao để hệ thống không bị sập dây chuyền?</div>
+                    <div class="meta">Topics: BACKEND, DISTRIBUTED_SYSTEMS, REST_API</div>
+                </td>
+                <td>
+                    <div class="qid">NET_SCN_001</div>
+                    <div>Khi một dịch vụ backend gọi sang một dịch vụ/API nội bộ khác bị lỗi &#x27;Connection refused&#x27; so với lỗi &#x27;Connection timed out&#x27;, hai lỗi này khác nhau ở điểm nào và bạn kiểm tra gì trước tiên?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, PROBLEM_SOLVING, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">21</td>
+                <td class="num">
+                    <strong>0.9166</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SCN_002</div>
+                    <div>Dịch vụ backend của bạn phải gọi sang một API bên thứ ba (như AI service hoặc cổng thanh toán) đôi khi bị chậm hoặc lỗi. Bạn thiết kế cơ chế gọi ra sao để hệ thống không bị sập dây chuyền?</div>
+                    <div class="meta">Topics: BACKEND, DISTRIBUTED_SYSTEMS, REST_API</div>
+                </td>
+                <td>
+                    <div class="qid">API_IDM_001</div>
+                    <div>Làm thế nào thiết kế một API tạo giao dịch thanh toán (POST /payments) đảm bảo an toàn khi mạng chập chờn khiến client gửi lặp lại cùng yêu cầu 2–3 lần?</div>
+                    <div class="meta">Topics: REST_API, BACKEND, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, DISTRIBUTED_SYSTEMS, REST_API</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">22</td>
+                <td class="num">
+                    <strong>0.9164</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_API_001</div>
+                    <div>REST API và SOAP API khác nhau như thế nào? Trong trường hợp nào bạn chọn REST?</div>
+                    <div class="meta">Topics: REST_API, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">API_GQL_001</div>
+                    <div>So sánh REST API và GraphQL. Trong bối cảnh nào GraphQL mang lại lợi ích rõ rệt và nó phát sinh thách thức kỹ thuật gì ở phía backend?</div>
+                    <div class="meta">Topics: REST_API, WEB, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: REST_API, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">23</td>
+                <td class="num">
+                    <strong>0.9160</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_OS_001</div>
+                    <div>Trình bày sự khác nhau giữa process và thread trong hệ điều hành.</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="qid">OS_SCH_001</div>
+                    <div>Trình bày các trạng thái cơ bản trong vòng đời của một tiến trình (Process Lifecycle) trong hệ điều hành.</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: OPERATING_SYSTEMS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">24</td>
+                <td class="num">
+                    <strong>0.9156</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện rủi ro bảo mật nhưng đội phát triển cho rằng việc sửa sẽ làm chậm tiến độ dự án. Bạn đã thuyết phục và phối hợp tìm phương án dung hòa thế nào?</div>
+                    <div class="meta">Topics: SECURITY_FUNDAMENTALS, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">25</td>
+                <td class="num">
+                    <strong>0.9155</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_BEH_001</div>
+                    <div>Kể về một lần bạn phải hỗ trợ một người dùng hoặc khách hàng đang rất bực bội vì sự cố kỹ thuật làm gián đoạn công việc gấp của họ. Bạn đã hạ nhiệt tình huống và xử lý ra sao?</div>
+                    <div class="meta">Topics: USER_SUPPORT, HELPDESK_OPERATIONS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">26</td>
+                <td class="num">
+                    <strong>0.9152</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">27</td>
+                <td class="num">
+                    <strong>0.9141</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">28</td>
+                <td class="num">
+                    <strong>0.9139</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">NET_IP_001</div>
+                    <div>Phân biệt địa chỉ IP Public và IP Private. Cơ chế NAT hoạt động ra sao để nhiều máy trong mạng nội bộ cùng truy cập Internet?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="qid">NET_SEC_001</div>
+                    <div>Firewall (Tường lửa) hoạt động như thế nào để bảo vệ hệ thống mạng? Phân biệt kiểm soát theo Port/IP và WAF.</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, NETWORK_SECURITY</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">29</td>
+                <td class="num">
+                    <strong>0.9134</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">30</td>
+                <td class="num">
+                    <strong>0.9130</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_001</div>
+                    <div>Index trong cơ sở dữ liệu quan hệ (như MySQL InnoDB) hoạt động như thế nào? Vì sao không nên đánh index lên mọi cột?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">DB_IDX_002</div>
+                    <div>Nêu các nguyên nhân phổ biến khiến một truy vấn SQL không sử dụng được Index dù cột lọc đã được đánh Index.</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATABASE_FUNDAMENTALS, SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">31</td>
+                <td class="num">
+                    <strong>0.9129</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">NET_RS_003</div>
+                    <div>So sánh Định tuyến tĩnh (Static Routing) và Định tuyến động (Dynamic Routing như OSPF và BGP). Khi nào dùng OSPF và khi nào dùng BGP?</div>
+                    <div class="meta">Topics: ROUTING_SWITCHING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="qid">DSA_GRP_002</div>
+                    <div>So sánh duyệt đồ thị theo chiều rộng (BFS) và chiều sâu (DFS). Khi nào BFS đảm bảo tìm được đường đi ngắn nhất?</div>
+                    <div class="meta">Topics: DATA_STRUCTURES_ALGORITHMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">32</td>
+                <td class="num">
+                    <strong>0.9126</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">API_FILE_001</div>
+                    <div>Để người dùng tải lên tệp dung lượng lớn (ví dụ video hoặc audio hàng trăm MB) mà không làm nghẽn server ứng dụng, bạn thiết kế luồng upload như thế nào?</div>
+                    <div class="meta">Topics: REST_API, SYSTEM_DESIGN, CLOUD</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_WEB_002</div>
+                    <div>Khi triển khai tính năng cho phép người dùng tải tệp lên (File Upload), những lỗ hổng bảo mật nào có thể phát sinh và bạn phòng chống theo những lớp nào?</div>
+                    <div class="meta">Topics: WEB_SECURITY, SECURE_CODING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">33</td>
+                <td class="num">
+                    <strong>0.9126</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">34</td>
+                <td class="num">
+                    <strong>0.9124</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_001</div>
+                    <div>Index trong cơ sở dữ liệu quan hệ (như MySQL InnoDB) hoạt động như thế nào? Vì sao không nên đánh index lên mọi cột?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">BE_DEEP_001</div>
+                    <div>Trong dự án gần nhất của bạn, vì sao bạn chọn cơ sở dữ liệu quan hệ (như MySQL/PostgreSQL) hoặc NoSQL (như MongoDB) thay vì loại còn lại?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SYSTEM_DESIGN, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, DATABASE_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">35</td>
+                <td class="num">
+                    <strong>0.9121</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_DSA_001</div>
+                    <div>So sánh mảng (Array) và danh sách liên kết (Linked List) về bộ nhớ và độ phức tạp thao tác.</div>
+                    <div class="meta">Topics: DATA_STRUCTURES_ALGORITHMS</div>
+                </td>
+                <td>
+                    <div class="qid">DSA_SRT_001</div>
+                    <div>So sánh QuickSort và MergeSort về độ phức tạp thời gian, bộ nhớ phụ và tính ổn định (stability).</div>
+                    <div class="meta">Topics: DATA_STRUCTURES_ALGORITHMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATA_STRUCTURES_ALGORITHMS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">36</td>
+                <td class="num">
+                    <strong>0.9120</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_003</div>
+                    <div>Phân biệt vai trò của Safe Mode, System Restore và Reset/Re-image trên Windows. Bạn ưu tiên dùng phương án nào trong từng tình huống sự cố?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="qid">OS_KER_001</div>
+                    <div>Phân biệt User Mode và Kernel Mode trong hệ điều hành. System Call đóng vai trò gì?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, LINUX</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">37</td>
+                <td class="num">
+                    <strong>0.9116</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">38</td>
+                <td class="num">
+                    <strong>0.9116</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DATA_BEH_001</div>
+                    <div>Kể về một lần kết quả phân tích dữ liệu hoặc mô hình AI của bạn đi ngược lại trực giác ban đầu của quản lý/khách hàng. Bạn đã trình bày bằng chứng và thuyết phục họ như thế nào?</div>
+                    <div class="meta">Topics: DATA_ANALYSIS, VISUALIZATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">39</td>
+                <td class="num">
+                    <strong>0.9114</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">40</td>
+                <td class="num">
+                    <strong>0.9111</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_NET_003</div>
+                    <div>HTTP và HTTPS khác nhau ở điểm nào? Vai trò của chứng chỉ SSL/TLS là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">NET_DNS_001</div>
+                    <div>Hệ thống DNS hoạt động như thế nào để phân giải tên miền thành địa chỉ IP? Vai trò của bản ghi A, CNAME và TTL là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">41</td>
+                <td class="num">
+                    <strong>0.9108</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_EXP_001</div>
+                    <div>Hãy mô tả một dự án backend mà bạn trực tiếp tham gia: kiến trúc tổng thể, vai trò cụ thể của bạn và một vấn đề kỹ thuật đáng nhớ đã giải quyết.</div>
+                    <div class="meta">Topics: BACKEND, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">42</td>
+                <td class="num">
+                    <strong>0.9107</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_OS_001</div>
+                    <div>Trình bày sự khác nhau giữa process và thread trong hệ điều hành.</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="qid">OS_MEM_001</div>
+                    <div>Phân biệt vùng nhớ Stack và Heap trong quá trình thực thi một chương trình.</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, PROGRAMMING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: OPERATING_SYSTEMS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">43</td>
+                <td class="num">
+                    <strong>0.9105</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SYS_002</div>
+                    <div>Rate Limiting là gì và bạn sẽ thiết kế cơ chế giới hạn tần suất gọi API cho một hệ thống backend nhiều instance như thế nào?</div>
+                    <div class="meta">Topics: SYSTEM_DESIGN, BACKEND, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="qid">API_IDM_001</div>
+                    <div>Làm thế nào thiết kế một API tạo giao dịch thanh toán (POST /payments) đảm bảo an toàn khi mạng chập chờn khiến client gửi lặp lại cùng yêu cầu 2–3 lần?</div>
+                    <div class="meta">Topics: REST_API, BACKEND, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, DISTRIBUTED_SYSTEMS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">44</td>
+                <td class="num">
+                    <strong>0.9102</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_ARC_001</div>
+                    <div>Dependency Injection (DI) và Inversion of Control (IoC) là gì? Lợi ích thực tế khi áp dụng trong backend?</div>
+                    <div class="meta">Topics: DESIGN_PATTERNS, BACKEND, JAVA</div>
+                </td>
+                <td>
+                    <div class="qid">PY_FAPI_002</div>
+                    <div>Pydantic và cơ chế Dependency Injection (`Depends`) trong FastAPI đóng vai trò gì trong việc xây dựng REST API sạch và dễ bảo trì?</div>
+                    <div class="meta">Topics: PYTHON, BACKEND, REST_API, DESIGN_PATTERNS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, DESIGN_PATTERNS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">45</td>
+                <td class="num">
+                    <strong>0.9102</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">OS_IO_001</div>
+                    <div>Phân biệt Blocking I/O và Non-blocking / Asynchronous I/O. Mô hình nào phù hợp với server có hàng chục nghìn kết nối đồng thời?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">NET_IP_001</div>
+                    <div>Phân biệt địa chỉ IP Public và IP Private. Cơ chế NAT hoạt động ra sao để nhiều máy trong mạng nội bộ cùng truy cập Internet?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">46</td>
+                <td class="num">
+                    <strong>0.9100</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">CLD_NET_001</div>
+                    <div>Trong mạng VPC trên Cloud, Public Subnet và Private Subnet khác nhau ở điểm nào? Thành phần nào đặt ở Public Subnet và thành phần nào bắt buộc đặt ở Private Subnet?</div>
+                    <div class="meta">Topics: CLOUD, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="qid">NET_IP_001</div>
+                    <div>Phân biệt địa chỉ IP Public và IP Private. Cơ chế NAT hoạt động ra sao để nhiều máy trong mạng nội bộ cùng truy cập Internet?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">47</td>
+                <td class="num">
+                    <strong>0.9099</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">GEN_SWE_001</div>
+                    <div>Khi nhận một bug báo từ môi trường production mà bạn chưa tái hiện được trên máy cá nhân, bạn sẽ xử lý theo quy trình nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">48</td>
+                <td class="num">
+                    <strong>0.9097</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_NET_001</div>
+                    <div>Một nhân viên báo máy tính đã kết nối Wi-Fi công ty nhưng hiện &#x27;No Internet&#x27; và khi chạy `ipconfig` bạn thấy địa chỉ IP là `169.254.x.x`. Địa chỉ này cho biết điều gì và bạn xử lý thế nào?</div>
+                    <div class="meta">Topics: NETWORK_TROUBLESHOOTING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_NET_003</div>
+                    <div>Một nhân viên làm việc từ xa (remote) kết nối VPN công ty thành công nhưng vẫn không truy cập được thư mục chia sẻ nội bộ và ứng dụng ERP, trong khi Internet ngoài vẫn vào bình thường. Bạn kiểm tra những điểm nào?</div>
+                    <div class="meta">Topics: NETWORK_TROUBLESHOOTING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS, NETWORK_TROUBLESHOOTING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">49</td>
+                <td class="num">
+                    <strong>0.9096</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">50</td>
+                <td class="num">
+                    <strong>0.9094</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_001</div>
+                    <div>Một máy tính để bàn của nhân viên nhấn nút nguồn nhưng quạt vẫn quay, màn hình không lên hình (No Display / không qua POST). Bạn kiểm tra và khoanh vùng lỗi phần cứng theo trình tự nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_NET_003</div>
+                    <div>Một nhân viên làm việc từ xa (remote) kết nối VPN công ty thành công nhưng vẫn không truy cập được thư mục chia sẻ nội bộ và ứng dụng ERP, trong khi Internet ngoài vẫn vào bình thường. Bạn kiểm tra những điểm nào?</div>
+                    <div class="meta">Topics: NETWORK_TROUBLESHOOTING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">51</td>
+                <td class="num">
+                    <strong>0.9094</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_AUTH_001</div>
+                    <div>So sánh xác thực bằng Session-Cookie và JWT (JSON Web Token). Nêu ưu nhược điểm của từng cách.</div>
+                    <div class="meta">Topics: AUTHENTICATION, WEB, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">NET_RT_001</div>
+                    <div>So sánh HTTP Polling, Server-Sent Events (SSE) và WebSocket khi xây dựng tính năng cập nhật thời gian thực.</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">52</td>
+                <td class="num">
+                    <strong>0.9091</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_SWE_001</div>
+                    <div>Khi nhận một bug báo từ môi trường production mà bạn chưa tái hiện được trên máy cá nhân, bạn sẽ xử lý theo quy trình nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">53</td>
+                <td class="num">
+                    <strong>0.9089</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_DB_002</div>
+                    <div>Giải thích 4 tính chất ACID của một transaction trong cơ sở dữ liệu quan hệ.</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SQL</div>
+                </td>
+                <td>
+                    <div class="qid">GEN_OOP_001</div>
+                    <div>Giải thích 4 tính chất cơ bản của lập trình hướng đối tượng (OOP) kèm ví dụ ngắn gọn.</div>
+                    <div class="meta">Topics: OOP, PROGRAMMING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">54</td>
+                <td class="num">
+                    <strong>0.9086</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SYS_WIN_002</div>
+                    <div>Trong hạ tầng Windows Server, dịch vụ DNS nội bộ (AD-Integrated DNS) và DHCP phối hợp với nhau như thế nào? Vì sao DNS đóng vai trò sống còn đối với Active Directory?</div>
+                    <div class="meta">Topics: WINDOWS_SERVER, COMPUTER_NETWORKS, SERVER_ADMINISTRATION</div>
+                </td>
+                <td>
+                    <div class="qid">NET_DNS_001</div>
+                    <div>Hệ thống DNS hoạt động như thế nào để phân giải tên miền thành địa chỉ IP? Vai trò của bản ghi A, CNAME và TTL là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">55</td>
+                <td class="num">
+                    <strong>0.9086</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_003</div>
+                    <div>So sánh INNER JOIN, LEFT JOIN và RIGHT JOIN trong SQL. Khi nào cần dùng LEFT JOIN?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_001</div>
+                    <div>Phân biệt mệnh đề WHERE và HAVING trong câu truy vấn SQL. Thứ tự thực thi logic giữa FROM, WHERE, GROUP BY, HAVING và SELECT diễn ra như thế nào?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATABASE_FUNDAMENTALS, SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">56</td>
+                <td class="num">
+                    <strong>0.9085</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_002</div>
+                    <div>Người dùng báo máy Windows khởi động rất lâu và thường xuyên bị tình trạng Disk 100% hoặc RAM đầy dù chỉ mở trình duyệt và ứng dụng văn phòng. Bạn kiểm tra và tối ưu những hạng mục nào?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="qid">SYS_SCN_001</div>
+                    <div>Một nhân viên báo tài khoản Active Directory của họ liên tục bị khóa (Account Lockout) chỉ vài phút sau khi bạn vừa mở khóa, dù họ khẳng định không nhập sai mật khẩu. Bạn điều tra nguyên nhân gốc trên Windows Server như thế nào?</div>
+                    <div class="meta">Topics: WINDOWS_SERVER, SERVER_ADMINISTRATION, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">57</td>
+                <td class="num">
+                    <strong>0.9076</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_API_001</div>
+                    <div>REST API và SOAP API khác nhau như thế nào? Trong trường hợp nào bạn chọn REST?</div>
+                    <div class="meta">Topics: REST_API, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">GEN_OOP_002</div>
+                    <div>Abstract Class và Interface khác nhau như thế nào? Khi nào bạn chọn dùng từng loại?</div>
+                    <div class="meta">Topics: OOP</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">58</td>
+                <td class="num">
+                    <strong>0.9075</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_001</div>
+                    <div>Máy tính Windows của người dùng liên tục gặp màn hình xanh (BSOD) mỗi ngày một vài lần. Bạn sử dụng những công cụ và bước nào trên Windows để tìm nguyên nhân gốc?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_002</div>
+                    <div>Người dùng báo máy Windows khởi động rất lâu và thường xuyên bị tình trạng Disk 100% hoặc RAM đầy dù chỉ mở trình duyệt và ứng dụng văn phòng. Bạn kiểm tra và tối ưu những hạng mục nào?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: OS_TROUBLESHOOTING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">59</td>
+                <td class="num">
+                    <strong>0.9075</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DATA_ENG_004</div>
+                    <div>So sánh xử lý dữ liệu theo lô (Batch Processing) và xử lý luồng thời gian thực (Stream Processing). Khi nào bài toán thực sự cần Stream Processing?</div>
+                    <div class="meta">Topics: DATA_ENGINEERING, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="qid">NET_RS_003</div>
+                    <div>So sánh Định tuyến tĩnh (Static Routing) và Định tuyến động (Dynamic Routing như OSPF và BGP). Khi nào dùng OSPF và khi nào dùng BGP?</div>
+                    <div class="meta">Topics: ROUTING_SWITCHING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">60</td>
+                <td class="num">
+                    <strong>0.9075</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DB_IDX_001</div>
+                    <div>Phân biệt Clustered Index và Non-Clustered Index trong cơ sở dữ liệu quan hệ. Một bảng có thể có bao nhiêu Clustered Index?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SQL</div>
+                </td>
+                <td>
+                    <div class="qid">OS_IO_001</div>
+                    <div>Phân biệt Blocking I/O và Non-blocking / Asynchronous I/O. Mô hình nào phù hợp với server có hàng chục nghìn kết nối đồng thời?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">61</td>
+                <td class="num">
+                    <strong>0.9073</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">62</td>
+                <td class="num">
+                    <strong>0.9072</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_003</div>
+                    <div>So sánh INNER JOIN, LEFT JOIN và RIGHT JOIN trong SQL. Khi nào cần dùng LEFT JOIN?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_003</div>
+                    <div>So sánh CTE (Common Table Expression - WITH), Subquery và bảng tạm (Temporary Table). Khi nào nên chọn CTE?</div>
+                    <div class="meta">Topics: SQL</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">63</td>
+                <td class="num">
+                    <strong>0.9070</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">AI_NLP_001</div>
+                    <div>Text Embedding và Cosine Similarity hoạt động như thế nào trong bài toán tìm kiếm ngữ nghĩa (Semantic Search) hoặc phát hiện câu gần nghĩa? Vì sao không nên mặc định một ngưỡng cosine duy nhất cho mọi tập dữ liệu?</div>
+                    <div class="meta">Topics: NLP, MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">PY_COR_002</div>
+                    <div>Generator và từ khóa yield trong Python hoạt động như thế nào? Vì sao nên dùng Generator thay vì trả về list khi xử lý tệp dữ liệu lớn?</div>
+                    <div class="meta">Topics: PYTHON, PROGRAMMING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">64</td>
+                <td class="num">
+                    <strong>0.9070</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">65</td>
+                <td class="num">
+                    <strong>0.9069</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DB_OPT_001</div>
+                    <div>Bạn dùng lệnh EXPLAIN (hoặc EXPLAIN ANALYZE) để đọc kế hoạch thực thi truy vấn SQL như thế nào? Những chỉ số nào bạn chú ý nhất?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_001</div>
+                    <div>Phân biệt mệnh đề WHERE và HAVING trong câu truy vấn SQL. Thứ tự thực thi logic giữa FROM, WHERE, GROUP BY, HAVING và SELECT diễn ra như thế nào?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: DATABASE_FUNDAMENTALS, SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">66</td>
+                <td class="num">
+                    <strong>0.9068</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">AI_NLP_001</div>
+                    <div>Text Embedding và Cosine Similarity hoạt động như thế nào trong bài toán tìm kiếm ngữ nghĩa (Semantic Search) hoặc phát hiện câu gần nghĩa? Vì sao không nên mặc định một ngưỡng cosine duy nhất cho mọi tập dữ liệu?</div>
+                    <div class="meta">Topics: NLP, MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="qid">DSA_BIN_001</div>
+                    <div>Thuật toán Tìm kiếm nhị phân (Binary Search) hoạt động như thế nào? Điều kiện áp dụng và các lỗi biên (edge cases) thường gặp là gì?</div>
+                    <div class="meta">Topics: DATA_STRUCTURES_ALGORITHMS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">67</td>
+                <td class="num">
+                    <strong>0.9068</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">68</td>
+                <td class="num">
+                    <strong>0.9067</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_BEH_001</div>
+                    <div>Kể về một lần bạn phải hỗ trợ một người dùng hoặc khách hàng đang rất bực bội vì sự cố kỹ thuật làm gián đoạn công việc gấp của họ. Bạn đã hạ nhiệt tình huống và xử lý ra sao?</div>
+                    <div class="meta">Topics: USER_SUPPORT, HELPDESK_OPERATIONS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">69</td>
+                <td class="num">
+                    <strong>0.9067</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SYS_WIN_001</div>
+                    <div>Trong Windows Server, Active Directory Domain Services (AD DS) và Group Policy (GPO) đóng vai trò gì trong quản trị doanh nghiệp? Thứ tự áp dụng GPO (LSDOU) hoạt động như thế nào?</div>
+                    <div class="meta">Topics: WINDOWS_SERVER, SERVER_ADMINISTRATION</div>
+                </td>
+                <td>
+                    <div class="qid">SYS_WIN_002</div>
+                    <div>Trong hạ tầng Windows Server, dịch vụ DNS nội bộ (AD-Integrated DNS) và DHCP phối hợp với nhau như thế nào? Vì sao DNS đóng vai trò sống còn đối với Active Directory?</div>
+                    <div class="meta">Topics: WINDOWS_SERVER, COMPUTER_NETWORKS, SERVER_ADMINISTRATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SERVER_ADMINISTRATION, WINDOWS_SERVER</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">70</td>
+                <td class="num">
+                    <strong>0.9067</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SCN_001</div>
+                    <div>Một API quan trọng trong hệ thống bỗng dưng phản hồi chậm từ 100ms lên 5 giây. Bạn sẽ điều tra theo các bước nào?</div>
+                    <div class="meta">Topics: BACKEND, SQL, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">NET_SCN_001</div>
+                    <div>Khi một dịch vụ backend gọi sang một dịch vụ/API nội bộ khác bị lỗi &#x27;Connection refused&#x27; so với lỗi &#x27;Connection timed out&#x27;, hai lỗi này khác nhau ở điểm nào và bạn kiểm tra gì trước tiên?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, PROBLEM_SOLVING, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, PROBLEM_SOLVING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">71</td>
+                <td class="num">
+                    <strong>0.9067</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">DB_EXP_001</div>
+                    <div>Trong quá trình làm việc hoặc học tập, hãy kể về một câu truy vấn SQL hoặc cấu trúc bảng bạn từng tối ưu từ chậm thành nhanh. Bạn đã đo đạc và chứng minh cải thiện ra sao?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">72</td>
+                <td class="num">
+                    <strong>0.9066</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_AUTH_002</div>
+                    <div>Giải thích quy trình lưu trữ mật khẩu người dùng an toàn trong cơ sở dữ liệu backend.</div>
+                    <div class="meta">Topics: AUTHENTICATION, SECURE_CODING</div>
+                </td>
+                <td>
+                    <div class="qid">SYS_DEEP_001</div>
+                    <div>Hãy trình bày quy trình quản lý bản vá (Patch Management) và tăng cường bảo mật máy chủ (Server Hardening) an toàn cho hệ thống máy chủ doanh nghiệp mà không gây gián đoạn dịch vụ bất ngờ.</div>
+                    <div class="meta">Topics: SERVER_ADMINISTRATION, SECURITY_FUNDAMENTALS, LINUX, WINDOWS_SERVER</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">73</td>
+                <td class="num">
+                    <strong>0.9065</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">74</td>
+                <td class="num">
+                    <strong>0.9065</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_001</div>
+                    <div>Phân biệt mệnh đề WHERE và HAVING trong câu truy vấn SQL. Thứ tự thực thi logic giữa FROM, WHERE, GROUP BY, HAVING và SELECT diễn ra như thế nào?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_002</div>
+                    <div>Window Function trong SQL (như ROW_NUMBER, RANK, DENSE_RANK) khác gì với GROUP BY? Nêu sự khác biệt giữa 3 hàm xếp hạng này.</div>
+                    <div class="meta">Topics: SQL, DATA_ANALYSIS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SQL</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">75</td>
+                <td class="num">
+                    <strong>0.9059</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_002</div>
+                    <div>Nhân viên phản ánh laptop công ty chạy rất nóng, quạt kêu to và tụt hiệu năng nặng khi họp video. Các nguyên nhân phần cứng phổ biến là gì và bạn kiểm tra chỉ số sức khỏe ổ cứng SSD/pin như thế nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_002</div>
+                    <div>Người dùng báo máy Windows khởi động rất lâu và thường xuyên bị tình trạng Disk 100% hoặc RAM đầy dù chỉ mở trình duyệt và ứng dụng văn phòng. Bạn kiểm tra và tối ưu những hạng mục nào?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">76</td>
+                <td class="num">
+                    <strong>0.9059</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DB_EXP_001</div>
+                    <div>Trong quá trình làm việc hoặc học tập, hãy kể về một câu truy vấn SQL hoặc cấu trúc bảng bạn từng tối ưu từ chậm thành nhanh. Bạn đã đo đạc và chứng minh cải thiện ra sao?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">77</td>
+                <td class="num">
+                    <strong>0.9057</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">ML_EXP_001</div>
+                    <div>Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?</div>
+                    <div class="meta">Topics: MACHINE_LEARNING, MODEL_EVALUATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">78</td>
+                <td class="num">
+                    <strong>0.9056</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_BEH_001</div>
+                    <div>Kể về một lần xảy ra bất đồng giữa đội phát triển (muốn đẩy tính năng thật nhanh) và yêu cầu độ ổn định/bảo mật hạ tầng. Bạn đã cân bằng và giải quyết thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS, CICD</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">79</td>
+                <td class="num">
+                    <strong>0.9056</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_001</div>
+                    <div>Máy tính Windows của người dùng liên tục gặp màn hình xanh (BSOD) mỗi ngày một vài lần. Bạn sử dụng những công cụ và bước nào trên Windows để tìm nguyên nhân gốc?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_OS_003</div>
+                    <div>Phân biệt vai trò của Safe Mode, System Restore và Reset/Re-image trên Windows. Bạn ưu tiên dùng phương án nào trong từng tình huống sự cố?</div>
+                    <div class="meta">Topics: OS_TROUBLESHOOTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: OS_TROUBLESHOOTING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">80</td>
+                <td class="num">
+                    <strong>0.9053</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DB_EXP_001</div>
+                    <div>Trong quá trình làm việc hoặc học tập, hãy kể về một câu truy vấn SQL hoặc cấu trúc bảng bạn từng tối ưu từ chậm thành nhanh. Bạn đã đo đạc và chứng minh cải thiện ra sao?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">DEVOPS_EXP_001</div>
+                    <div>Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?</div>
+                    <div class="meta">Topics: CICD, DOCKER, CLOUD</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">81</td>
+                <td class="num">
+                    <strong>0.9049</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">QA_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện lỗi quan trọng gần sát ngày phát hành (release) nhưng lập trình viên hoặc quản lý muốn bỏ qua để kịp tiến độ. Bạn đã xử lý và trao đổi như thế nào?</div>
+                    <div class="meta">Topics: TESTING, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">82</td>
+                <td class="num">
+                    <strong>0.9048</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_API_004</div>
+                    <div>So sánh phân trang kiểu Offset-based và Cursor-based trong API trả danh sách lớn. Khi nào nên dùng Cursor?</div>
+                    <div class="meta">Topics: REST_API, SQL, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">API_VER_001</div>
+                    <div>Tại sao cần đánh phiên bản cho API (API Versioning)? So sánh các cách đánh phiên bản phổ biến như URL Path, Header và Query Parameter.</div>
+                    <div class="meta">Topics: REST_API, WEB</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: REST_API</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">83</td>
+                <td class="num">
+                    <strong>0.9048</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_API_004</div>
+                    <div>So sánh phân trang kiểu Offset-based và Cursor-based trong API trả danh sách lớn. Khi nào nên dùng Cursor?</div>
+                    <div class="meta">Topics: REST_API, SQL, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">OS_SYNC_001</div>
+                    <div>So sánh Mutex và Semaphore trong lập trình đồng thời. Khi nào nên dùng từng cơ chế?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">84</td>
+                <td class="num">
+                    <strong>0.9047</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện rủi ro bảo mật nhưng đội phát triển cho rằng việc sửa sẽ làm chậm tiến độ dự án. Bạn đã thuyết phục và phối hợp tìm phương án dung hòa thế nào?</div>
+                    <div class="meta">Topics: SECURITY_FUNDAMENTALS, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">85</td>
+                <td class="num">
+                    <strong>0.9047</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">GEN_GIT_001</div>
+                    <div>Sự khác nhau giữa git merge và git rebase là gì? Khi nào không nên dùng git rebase?</div>
+                    <div class="meta">Topics: GIT, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">OS_SYNC_001</div>
+                    <div>So sánh Mutex và Semaphore trong lập trình đồng thời. Khi nào nên dùng từng cơ chế?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">86</td>
+                <td class="num">
+                    <strong>0.9044</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">OS_SCN_001</div>
+                    <div>Một dịch vụ backend đang chạy trên server Linux đột ngột bị hệ điều hành tắt ngang (OOM Killed). Bạn sẽ điều tra và khắc phục như thế nào?</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS, LINUX, MONITORING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">NET_SCN_001</div>
+                    <div>Khi một dịch vụ backend gọi sang một dịch vụ/API nội bộ khác bị lỗi &#x27;Connection refused&#x27; so với lỗi &#x27;Connection timed out&#x27;, hai lỗi này khác nhau ở điểm nào và bạn kiểm tra gì trước tiên?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, PROBLEM_SOLVING, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: PROBLEM_SOLVING</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">87</td>
+                <td class="num">
+                    <strong>0.9043</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DATA_MOD_001</div>
+                    <div>Trong thiết kế kho dữ liệu (Data Warehouse), so sánh Star Schema và Snowflake Schema. Khi nào nên ưu tiên Star Schema?</div>
+                    <div class="meta">Topics: DATA_MODELING, DATA_ENGINEERING</div>
+                </td>
+                <td>
+                    <div class="qid">DB_SCL_001</div>
+                    <div>Phân biệt Table Partitioning (phân vùng bảng) và Database Sharding (phân mảnh cơ sở dữ liệu). Khi nào nên cân nhắc từng kỹ thuật?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SYSTEM_DESIGN, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">88</td>
+                <td class="num">
+                    <strong>0.9042</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">DB_SCL_001</div>
+                    <div>Phân biệt Table Partitioning (phân vùng bảng) và Database Sharding (phân mảnh cơ sở dữ liệu). Khi nào nên cân nhắc từng kỹ thuật?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, SYSTEM_DESIGN, DISTRIBUTED_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="qid">SQL_QRY_003</div>
+                    <div>So sánh CTE (Common Table Expression - WITH), Subquery và bảng tạm (Temporary Table). Khi nào nên chọn CTE?</div>
+                    <div class="meta">Topics: SQL</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">89</td>
+                <td class="num">
+                    <strong>0.9041</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_API_001</div>
+                    <div>REST API và SOAP API khác nhau như thế nào? Trong trường hợp nào bạn chọn REST?</div>
+                    <div class="meta">Topics: REST_API, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">NET_WEB_001</div>
+                    <div>CORS (Cross-Origin Resource Sharing) là gì? Vì sao gọi API từ Postman thì thành công nhưng gọi từ trình duyệt lại báo lỗi CORS?</div>
+                    <div class="meta">Topics: WEB, COMPUTER_NETWORKS, REST_API</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: REST_API, WEB</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">90</td>
+                <td class="num">
+                    <strong>0.9040</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_EXP_001</div>
+                    <div>Hãy kể về một sự cố kỹ thuật khó mà bạn từng tự tìm hiểu và khắc phục thành công (cho người dùng, phòng máy hoặc hệ thống nhỏ). Bạn đã khoanh vùng nguyên nhân bằng cách nào?</div>
+                    <div class="meta">Topics: HELPDESK_OPERATIONS, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">91</td>
+                <td class="num">
+                    <strong>0.9040</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SEC_EXP_001</div>
+                    <div>Hãy kể về một lỗ hổng bảo mật hoặc sự cố an ninh mà bạn từng phát hiện (trong dự án, bài lab thực chiến hoặc môi trường làm việc). Bạn đã xác minh nguyên nhân và đề xuất khắc phục ra sao?</div>
+                    <div class="meta">Topics: VULNERABILITY_ASSESSMENT, INCIDENT_RESPONSE, PENETRATION_TESTING</div>
+                </td>
+                <td>
+                    <div class="qid">SEC_BEH_001</div>
+                    <div>Kể về một lần bạn phát hiện rủi ro bảo mật nhưng đội phát triển cho rằng việc sửa sẽ làm chậm tiến độ dự án. Bạn đã thuyết phục và phối hợp tìm phương án dung hòa thế nào?</div>
+                    <div class="meta">Topics: SECURITY_FUNDAMENTALS, SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">92</td>
+                <td class="num">
+                    <strong>0.9040</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_HW_001</div>
+                    <div>Một máy tính để bàn của nhân viên nhấn nút nguồn nhưng quạt vẫn quay, màn hình không lên hình (No Display / không qua POST). Bạn kiểm tra và khoanh vùng lỗi phần cứng theo trình tự nào?</div>
+                    <div class="meta">Topics: HARDWARE_TROUBLESHOOTING, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_NET_001</div>
+                    <div>Một nhân viên báo máy tính đã kết nối Wi-Fi công ty nhưng hiện &#x27;No Internet&#x27; và khi chạy `ipconfig` bạn thấy địa chỉ IP là `169.254.x.x`. Địa chỉ này cho biết điều gì và bạn xử lý thế nào?</div>
+                    <div class="meta">Topics: NETWORK_TROUBLESHOOTING, COMPUTER_NETWORKS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">93</td>
+                <td class="num">
+                    <strong>0.9039</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SCN_001</div>
+                    <div>Một API quan trọng trong hệ thống bỗng dưng phản hồi chậm từ 100ms lên 5 giây. Bạn sẽ điều tra theo các bước nào?</div>
+                    <div class="meta">Topics: BACKEND, SQL, PROBLEM_SOLVING</div>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_002</div>
+                    <div>Kể về một lần bạn nhận ra mình không kịp tiến độ (deadline) cho một tính năng đang làm. Bạn đã hành động ra sao?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">94</td>
+                <td class="num">
+                    <strong>0.9039</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_002</div>
+                    <div>Vấn đề N+1 query khi dùng ORM (như Hibernate/JPA) là gì và bạn giải quyết như thế nào?</div>
+                    <div class="meta">Topics: SQL, BACKEND, JAVA</div>
+                </td>
+                <td>
+                    <div class="qid">DB_CON_001</div>
+                    <div>Database Connection Pool (như HikariCP) hoạt động như thế nào? Vì sao mở kết nối DB mới cho mỗi request lại nguy hại?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">95</td>
+                <td class="num">
+                    <strong>0.9038</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SUP_USR_002</div>
+                    <div>Trong lúc hỗ trợ từ xa (Remote Support) cho một nhân viên không rành công nghệ, bạn tuân thủ những nguyên tắc nào về giao tiếp và quyền riêng tư/bảo mật trên máy người dùng?</div>
+                    <div class="meta">Topics: USER_SUPPORT</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_BEH_001</div>
+                    <div>Kể về một lần bạn phải hỗ trợ một người dùng hoặc khách hàng đang rất bực bội vì sự cố kỹ thuật làm gián đoạn công việc gấp của họ. Bạn đã hạ nhiệt tình huống và xử lý ra sao?</div>
+                    <div class="meta">Topics: USER_SUPPORT, HELPDESK_OPERATIONS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: USER_SUPPORT</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">96</td>
+                <td class="num">
+                    <strong>0.9037</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">NET_DNS_001</div>
+                    <div>Hệ thống DNS hoạt động như thế nào để phân giải tên miền thành địa chỉ IP? Vai trò của bản ghi A, CNAME và TTL là gì?</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, WEB</div>
+                </td>
+                <td>
+                    <div class="qid">NET_SEC_001</div>
+                    <div>Firewall (Tường lửa) hoạt động như thế nào để bảo vệ hệ thống mạng? Phân biệt kiểm soát theo Port/IP và WAF.</div>
+                    <div class="meta">Topics: COMPUTER_NETWORKS, NETWORK_SECURITY</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: COMPUTER_NETWORKS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">97</td>
+                <td class="num">
+                    <strong>0.9037</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_BEH_001</div>
+                    <div>Kể về một lần bạn và đồng đội có quan điểm khác nhau về giải pháp kỹ thuật (ví dụ thiết kế API hoặc cấu trúc DB). Bạn đã xử lý thế nào?</div>
+                    <div class="meta">Topics: SOFTWARE_ENGINEERING_FUNDAMENTALS</div>
+                </td>
+                <td>
+                    <div class="qid">SUP_BEH_001</div>
+                    <div>Kể về một lần bạn phải hỗ trợ một người dùng hoặc khách hàng đang rất bực bội vì sự cố kỹ thuật làm gián đoạn công việc gấp của họ. Bạn đã hạ nhiệt tình huống và xử lý ra sao?</div>
+                    <div class="meta">Topics: USER_SUPPORT, HELPDESK_OPERATIONS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">98</td>
+                <td class="num">
+                    <strong>0.9035</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">SOC_IR_001</div>
+                    <div>Trình bày các giai đoạn trong quy trình ứng phó sự cố an ninh mạng (Incident Response Lifecycle theo chuẩn NIST) và vai trò của bước Containment (Cô lập).</div>
+                    <div class="meta">Topics: INCIDENT_RESPONSE, SOC</div>
+                </td>
+                <td>
+                    <div class="qid">OS_SCH_001</div>
+                    <div>Trình bày các trạng thái cơ bản trong vòng đời của một tiến trình (Process Lifecycle) trong hệ điều hành.</div>
+                    <div class="meta">Topics: OPERATING_SYSTEMS</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">99</td>
+                <td class="num">
+                    <strong>0.9034</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">API_DEEP_001</div>
+                    <div>Trong một hệ thống backend đã làm, bạn đã thiết kế cấu trúc JSON phản hồi thống nhất (success &amp; error response) và cơ chế validation đầu vào như thế nào?</div>
+                    <div class="meta">Topics: REST_API, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">PEN_WEB_001</div>
+                    <div>Trong kiểm thử bảo mật ứng dụng web/API, bạn kiểm tra các lỗ hổng về JWT (JSON Web Token) bằng những kỹ thuật và tình huống nào?</div>
+                    <div class="meta">Topics: PENETRATION_TESTING, WEB_SECURITY, AUTHENTICATION</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: Không chung topic</div>
+                    <div class="fp-hint">⚠ Khác chủ đề (topic) — kiểm tra khả năng trùng khuôn mẫu câu hỏi</div>
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+
+            <tr data-level="HIGH_SIMILARITY">
+                <td class="num">100</td>
+                <td class="num">
+                    <strong>0.9031</strong><br>
+                    <span class="badge high_similarity">Tương đồng cao</span>
+                </td>
+                <td>
+                    <div class="qid">BE_SQL_001</div>
+                    <div>Index trong cơ sở dữ liệu quan hệ (như MySQL InnoDB) hoạt động như thế nào? Vì sao không nên đánh index lên mọi cột?</div>
+                    <div class="meta">Topics: SQL, DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="qid">DB_CON_001</div>
+                    <div>Database Connection Pool (như HikariCP) hoạt động như thế nào? Vì sao mở kết nối DB mới cho mỗi request lại nguy hại?</div>
+                    <div class="meta">Topics: DATABASE_FUNDAMENTALS, BACKEND</div>
+                </td>
+                <td>
+                    <div class="meta">Chung: BACKEND, DATABASE_FUNDAMENTALS</div>
+                    
+                </td>
+                <td>
+                    <label class="chk"><input type="checkbox" class="fp-chk"> Phát hiện sai</label>
+                    <textarea class="note-input" rows="2" placeholder="Nhận xét người đánh giá..."></textarea>
+                </td>
+            </tr>
+            
+    </tbody>
+  </table>
+<script>
+function filterRows() {
+  const level = document.getElementById('levelFilter').value;
+  document.querySelectorAll('#reportTable tbody tr').forEach(tr => {
+    tr.style.display = (level === 'ALL' || tr.dataset.level === level) ? '' : 'none';
+  });
+}
+function exportReviewedCsv() {
+  const headers = ['rank','similarity_and_level','question_a','question_b','is_false_positive','reviewer_notes'];
+  const lines = [headers.join(',')];
+  document.querySelectorAll('#reportTable tbody tr').forEach(tr => {
+    const tds = tr.querySelectorAll('td');
+    if (tds.length < 6) return;
+    const vals = [
+      tds[0].innerText.trim(),
+      tds[1].innerText.replace(/\s+/g, ' ').trim(),
+      tds[2].innerText.replace(/\s+/g, ' ').trim(),
+      tds[3].innerText.replace(/\s+/g, ' ').trim(),
+      tr.querySelector('.fp-chk')?.checked ? 'YES' : 'NO',
+      (tr.querySelector('.note-input')?.value || '').trim()
+    ].map(v => '"' + v.replace(/"/g, '""') + '"');
+    lines.push(vals.join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'duplicate_report_reviewed.csv';
+  a.click();
+}
+</script>
+</body>
+</html>

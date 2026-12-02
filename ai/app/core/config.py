@@ -44,6 +44,13 @@ class Settings(BaseSettings):
     embedding_max_texts_per_request: int = Field(default=64, ge=1, le=512)
     embedding_max_text_length: int = Field(default=4000, ge=16, le=32000)
     embedding_cache_dir: str = Field(default="storage/embeddings")
+
+    # Cấu hình ngưỡng cảnh báo trùng lặp (Tuần 3 - Task 3 / C.1–C.3)
+    duplicate_exact_threshold: float = Field(default=0.90, ge=0.0, le=1.0)
+    duplicate_warning_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
+    duplicate_moderate_threshold: float = Field(default=0.80, ge=0.0, le=1.0)
+    duplicate_default_top_k: int = Field(default=5, ge=1, le=50)
+
     llm_base_url: str = Field(default="http://localhost:4000/v1")
     llm_api_key: str = Field(default="")
     llm_model: str = Field(default="")
