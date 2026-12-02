@@ -55,7 +55,7 @@ Mỗi kết quả chấm câu trả lời gồm **3 khối tách biệt** (khôn
 2. **Chỉ số trình bày (Delivery Metrics):** WPM, số lần/độ dài ngập ngừng, mật độ từ đệm, thống kê năng lượng/ngữ điệu (Librosa + Transcript).
 3. **Nhận xét giao tiếp & mạch lạc (Communication Feedback):** cấu trúc trình bày, độ mạch lạc, thái độ giao tiếp chuyên nghiệp (dựa trên transcript có `evidence`).
 
-**Quy tắc tính điểm bắt buộc:** Pre-check Gate (Python) → Semantic check (`multilingual-e5-base`) → LLM chấm theo rubric (`technical-v1` / `behavioral-v1` STAR, `temperature = 0`, ASR-tolerant, thang rời rạc `0–4`) → Python quy đổi `0–100` và tự tính `final_score` theo trọng số. Report Insights chỉ diễn giải, không sửa điểm.
+**Quy tắc tính điểm bắt buộc:** Pre-check Gate (Python) → Semantic check (`multilingual-e5-base`) → LLM chấm theo rubric (`technical-v1` / `behavioral-v1` STAR cho câu chính, `follow_up-v1` rút gọn 3 tiêu chí Relevance/Accuracy/Depth cho câu follow-up và không trộn vào điểm trung bình câu chính; `temperature = 0`, ASR-tolerant, thang rời rạc `0–4`) → Python quy đổi `0–100` và tự tính `final_score` theo trọng số. Report Insights chỉ diễn giải, không sửa điểm.
 
 ### 2.4. Custom Interview Session Contract (`LOCKED` — theo `DEC-008`)
 - Hỗ trợ `session_mode`: `STANDARD` (dùng Question Bank) và `CUSTOM` (người dùng tự nhập câu hỏi riêng — Cách A).

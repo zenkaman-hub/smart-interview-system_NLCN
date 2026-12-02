@@ -78,7 +78,7 @@
   - **Nguyên tắc chấm Hybrid & Deterministic:**
     - Có **Pre-check Gate bằng Python** trước khi gọi LLM (transcript rỗng hoặc quá ngắn → `0 điểm`; bọc transcript tránh prompt injection).
     - Dùng `multilingual-e5-base` đo nhanh độ bám đề làm tín hiệu phụ.
-    - Tách tối thiểu **2 rubric template**: `technical-v1` (Technical/System Design/Problem Solving/Deep Dive) và `behavioral-v1` theo khung STAR (Behavioral/Experience/Scenario), điều chỉnh kỳ vọng theo `level`.
+    - Tách tối thiểu **2 rubric template** cho câu hỏi chính: `technical-v1` (Technical/System Design/Problem Solving/Deep Dive) và `behavioral-v1` theo khung STAR (Behavioral/Experience/Scenario), điều chỉnh kỳ vọng theo `level`; riêng câu hỏi đào sâu đi kèm (`follow_up_questions`) dùng rubric rút gọn **`follow_up-v1`** (3 tiêu chí: `Relevance` 30%, `Accuracy` 40%, `Depth` 30% trên thang `0–4` → `0–100`, nhận ngữ cảnh câu chính + follow-up, không trộn làm lệch điểm trung bình các câu chính).
     - Prompt chấm điểm áp dụng quy tắc **ASR-tolerant** (không trừ điểm lỗi chính tả/phiên âm thuật ngữ IT từ PhoWhisper), `temperature = 0`, chấm từng tiêu chí theo **thang rời rạc `0–4`** sau khi kiểm đếm `core_concepts`.
     - **Python tự validate JSON (Pydantic), quy đổi `0–4` → `0–100` và tự tính `final_score` theo công thức trọng số** (không để LLM tự cộng).
 - **Lý do:** Tăng độ ổn định điểm giữa các lần chạy và các model LLM khác nhau, tránh điểm ảo, chống trừ điểm oan do lỗi ASR, đồng thời cung cấp phản hồi toàn diện về trình bày/giao tiếp nhưng vẫn chặt chẽ về mặt khoa học.
