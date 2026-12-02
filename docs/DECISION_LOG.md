@@ -64,3 +64,34 @@
   - Giao tiếp API giữa Next.js ↔ Spring Boot ↔ FastAPI luôn giữ chuẩn **JSON**; các tối ưu như **Prompt Caching** (cho phần prompt tĩnh: system prompt, taxonomy, schema) chỉ bật khi provider hỗ trợ, **TOON format** chỉ thử nghiệm ở lớp giao tiếp với LLM sau khi có luồng cơ bản, **DSPy** để từ Tuần 4/giai đoạn đánh giá, còn **Distill** chưa là thành phần bắt buộc.
   - Giữ ranh giới: `multilingual-e5-base` đảm nhiệm embedding/duplicate detection, không thay thế LLM sinh nội dung; đầu ra LLM bắt buộc validate bằng JSON Schema/Pydantic và chỉ mang tính đề xuất.
 - **Lý do:** Giảm rủi ro phụ thuộc một nhà cung cấp LLM, kiểm soát chi phí/quota khi thử nghiệm và đảm bảo tính kiểm chứng được trên nhiều model.
+
+---
+
+### DEC-007 — Kiến trúc Pipeline chấm điểm Hybrid & 3 khối đánh giá câu trả lời
+- **Ngày:** 2026-12-02
+- **Trạng thái:** LOCKED
+- **Quyết định:**
+  - **Cấu trúc đầu ra 3 khối tách biệt** cho mỗi câu trả lời:
+    1. **Điểm chuyên môn (Content Evaluation):** `content_score`, `relevance_score`, `keyword_score`, `completeness_score`, `final_score` (thang `0–100`), kèm `concept_checks` (`COVERED` / `PARTIAL` / `MISSING` đối chiếu với `core_concepts` sẵn có của câu hỏi — không phụ thuộc thứ tự trình bày), `evidence` trích từ transcript, `strengths`, `improvements`.
+    2. **Chỉ số trình bày (Delivery Metrics — tách riêng, không trộn vào điểm chuyên môn):** tốc độ nói (WPM), số lần/thời lượng ngập ngừng dài, mật độ từ đệm (*"à, ờm, thì là"*), độ biến thiên âm lượng/ngữ điệu (từ Librosa + Transcript).
+    3. **Nhận xét giao tiếp & thái độ chuyên nghiệp (Communication Feedback — tách riêng):** đánh giá độ mạch lạc, cấu trúc trình bày, ngôn ngữ lịch sự/cầu thị dựa trên transcript có `evidence`; **tuyệt đối giữ `DEC-003` — không suy diễn tính cách (`personality_label`)**.
+  - **Nguyên tắc chấm Hybrid & Deterministic:**
+    - Có **Pre-check Gate bằng Python** trước khi gọi LLM (transcript rỗng hoặc quá ngắn → `0 điểm`; bọc transcript tránh prompt injection).
+    - Dùng `multilingual-e5-base` đo nhanh độ bám đề làm tín hiệu phụ.
+    - Tách tối thiểu **2 rubric template**: `technical-v1` (Technical/System Design/Problem Solving/Deep Dive) và `behavioral-v1` theo khung STAR (Behavioral/Experience/Scenario), điều chỉnh kỳ vọng theo `level`.
+    - Prompt chấm điểm áp dụng quy tắc **ASR-tolerant** (không trừ điểm lỗi chính tả/phiên âm thuật ngữ IT từ PhoWhisper), `temperature = 0`, chấm từng tiêu chí theo **thang rời rạc `0–4`** sau khi kiểm đếm `core_concepts`.
+    - **Python tự validate JSON (Pydantic), quy đổi `0–4` → `0–100` và tự tính `final_score` theo công thức trọng số** (không để LLM tự cộng).
+- **Lý do:** Tăng độ ổn định điểm giữa các lần chạy và các model LLM khác nhau, tránh điểm ảo, chống trừ điểm oan do lỗi ASR, đồng thời cung cấp phản hồi toàn diện về trình bày/giao tiếp nhưng vẫn chặt chẽ về mặt khoa học.
+
+---
+
+### DEC-008 — Chế độ Buổi phỏng vấn tự tạo (Custom Interview Session — Cách A)
+- **Ngày:** 2026-12-02
+- **Trạng thái:** LOCKED
+- **Quyết định:**
+  - Hỗ trợ chế độ buổi phỏng vấn riêng (`session_mode = CUSTOM`, song song với `STANDARD` dùng Question Bank), trong đó người dùng **tự nhập danh sách câu hỏi riêng** (Cách A).
+  - Với mỗi câu hỏi người dùng nhập, hệ thống tái sử dụng **Metadata Suggestion Service** (`POST /api/v1/questions/suggest-metadata`) để AI gợi ý nhanh `core_concepts`, `rubric_criteria`, `answer_outline` tạm thời cho phiên phỏng vấn đó; người dùng có thể xem/chỉnh sửa trước khi bắt đầu.
+  - Phiên phỏng vấn riêng chạy lại **100% pipeline ASR + Audio Analysis + Answer Evaluation (`DEC-007`)**.
+  - **Ranh giới dữ liệu bắt buộc (`DEC-005`):** Câu hỏi tự tạo **chỉ lưu dạng snapshot trong `session_questions`** (`question_id = NULL`, kèm `question_snapshot` JSON), **tuyệt đối không** đưa vào bảng `questions` chính thức và **không** đưa vào vector index chung. Nếu người dùng muốn chia sẻ, phải đi qua luồng đóng góp cộng đồng `PENDING_REVIEW` riêng.
+  - **Thứ tự triển khai:** Chừa sẵn cột hỗ trợ trong `database/init.sql` (`session_mode`, `question_id` nullable, `question_snapshot`) ngay khi chốt DB; triển khai UI/API cho chế độ `CUSTOM` sau khi hoàn thành luồng phỏng vấn chuẩn (`STANDARD`).
+- **Lý do:** Tăng tính linh hoạt cho người dùng luyện phỏng vấn theo bộ câu hỏi riêng mà không làm bẩn Question Bank, không phá vỡ kiến trúc và không gây phình phạm vi giai đoạn MVP.

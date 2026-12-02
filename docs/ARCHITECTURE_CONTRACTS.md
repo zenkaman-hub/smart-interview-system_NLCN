@@ -49,11 +49,24 @@ MySQL (qua Spring Boot) lưu câu hỏi chính thức, câu hỏi đóng góp v�
 - Thông tin người duyệt (`reviewer_id`), ghi chú (`review_notes`), thời gian kiểm duyệt và lịch sử kiểm duyệt.
 - Khi `APPROVED`: Spring Boot đưa câu hỏi vào Question Bank chính thức và kích hoạt đồng bộ/cập nhật embedding index. Chỉ câu `APPROVED` mới được Question Selector sử dụng.
 
+### 2.3. Answer Evaluation & 3-Block Feedback Contract (`LOCKED` — theo `DEC-003`, `DEC-007`)
+Mỗi kết quả chấm câu trả lời gồm **3 khối tách biệt** (không trộn chỉ số trình bày hay giao tiếp vào điểm chuyên môn; không suy diễn `personality_label`):
+1. **Điểm chuyên môn:** `content_score`, `relevance_score`, `keyword_score`, `completeness_score`, `final_score` (`0–100`), kèm `concept_checks` (`COVERED` / `PARTIAL` / `MISSING` theo `core_concepts` sẵn có), `evidence` trích từ transcript, `strengths`, `improvements`.
+2. **Chỉ số trình bày (Delivery Metrics):** WPM, số lần/độ dài ngập ngừng, mật độ từ đệm, thống kê năng lượng/ngữ điệu (Librosa + Transcript).
+3. **Nhận xét giao tiếp & mạch lạc (Communication Feedback):** cấu trúc trình bày, độ mạch lạc, thái độ giao tiếp chuyên nghiệp (dựa trên transcript có `evidence`).
+
+**Quy tắc tính điểm bắt buộc:** Pre-check Gate (Python) → Semantic check (`multilingual-e5-base`) → LLM chấm theo rubric (`technical-v1` / `behavioral-v1` STAR, `temperature = 0`, ASR-tolerant, thang rời rạc `0–4`) → Python quy đổi `0–100` và tự tính `final_score` theo trọng số. Report Insights chỉ diễn giải, không sửa điểm.
+
+### 2.4. Custom Interview Session Contract (`LOCKED` — theo `DEC-008`)
+- Hỗ trợ `session_mode`: `STANDARD` (dùng Question Bank) và `CUSTOM` (người dùng tự nhập câu hỏi riêng — Cách A).
+- Trong chế độ `CUSTOM`: tái sử dụng `POST /api/v1/questions/suggest-metadata` để sinh nhanh `core_concepts`, `rubric_criteria`, `answer_outline` tạm cho từng câu → người dùng xác nhận/sửa → chấm điểm theo đúng `DEC-007`.
+- Câu hỏi tự tạo **chỉ lưu dạng snapshot** trong `session_questions` (`question_id = NULL`), **không** ghi vào bảng `questions` chính thức và **không** đồng bộ vào vector index chung.
+
 ---
 
 ## 3. Điểm cần đồng bộ với Database MySQL (`database/init.sql`)
 
-Hiện có **3 điểm cần đồng bộ giữa `database/init.sql` và đặc tả mới** (cần thống nhất giữa Backend Agent và người dùng trước khi làm module `question` & `evaluation`):
+Hiện có **4 điểm cần đồng bộ giữa `database/init.sql` và đặc tả mới** (cần thống nhất giữa Backend Agent và người dùng trước khi làm module `question`, `interview` & `evaluation`):
 
 1. **Bảng `questions`**:
    - Schema v1 & đặc tả: 1 câu hỏi có thể thuộc nhiều vị trí/chủ đề (`position_ids`, `topic_ids` → quan hệ N–N).
@@ -63,6 +76,8 @@ Hiện có **3 điểm cần đồng bộ giữa `database/init.sql` và đặc 
    - `database/init.sql` hiện tại: còn các cột cũ (`politeness_score`, `positivity_score`, `coherence_score`, `personality_label`).
 3. **Bảng đóng góp & lịch sử kiểm duyệt câu hỏi (`DEC-005`)**:
    - Cần bổ sung bảng lưu câu hỏi đóng góp (`contributor_id`, `suggested_metadata`, `confirmed_metadata`, `status`, thông tin duyệt) và bảng lịch sử kiểm duyệt vào `database/init.sql`.
+4. **Bảng `interview_sessions` & `session_questions` (`DEC-008` & Personalized Questions)**:
+   - Bổ sung `session_mode` (`STANDARD` / `CUSTOM`) ở `interview_sessions`; cho phép `question_id` là `NULL` và bổ sung cột `question_snapshot` (JSON chứa nội dung câu hỏi + `core_concepts` + `rubric_criteria` + `answer_outline`) ở `session_questions`.
 
 ---
 
@@ -76,6 +91,7 @@ Hiện có **3 điểm cần đồng bộ giữa `database/init.sql` và đặc 
 |---|---|---|---|
 | `GET` | `/health` | Kiểm tra trạng thái & phiên bản AI Service | `DRAFT` |
 | `POST` | `/api/v1/embeddings` | Tạo vector embedding (`multilingual-e5-base`) | `DRAFT` |
+| `POST` | `/api/v1/embeddings/index/sync` | Đồng bộ/cập nhật vector câu hỏi `APPROVED` vào embedding index (`DEC-005`) | `DRAFT` |
 | `POST` | `/api/v1/questions/duplicates` | Tìm top-k câu hỏi tương tự kèm similarity score | `DRAFT` |
 | `POST` | `/api/v1/questions/suggest-metadata` | Đề xuất metadata từ câu hỏi + topic + position (LLM/generator tách riêng khỏi EmbeddingService, validate bằng Pydantic) | `DRAFT` |
 
@@ -83,13 +99,13 @@ Hiện có **3 điểm cần đồng bộ giữa `database/init.sql` và đặc 
 
 | Method | Endpoint | Mục đích | Trạng thái |
 |---|---|---|---|
-| `POST` | `/internal/v1/cv/parse` | Phân tích CV PDF | `DRAFT` |
-| `POST` | `/internal/v1/questions/score-candidates` | Tính điểm xếp hạng candidate questions | `DRAFT` |
-| `POST` | `/internal/v1/questions/personalize` | Sinh 1–2 câu cá nhân hóa từ CV | `DRAFT` |
-| `POST` | `/internal/v1/speech/transcribe` | Speech-to-Text (PhoWhisper) | `DRAFT` |
-| `POST` | `/internal/v1/audio/analyze` | Trích xuất đặc trưng âm thanh (Librosa) | `DRAFT` |
-| `POST` | `/internal/v1/answers/evaluate` | Chấm điểm transcript theo rubric | `DRAFT` |
-| `POST` | `/internal/v1/reports/insights` | Sinh nhận xét/đề xuất từ kết quả đã chấm | `DRAFT` |
+| `POST` | `/api/v1/cv/parse` | Phân tích CV PDF | `DRAFT` |
+| `POST` | `/api/v1/questions/score-candidates` | Tính điểm xếp hạng candidate questions | `DRAFT` |
+| `POST` | `/api/v1/questions/personalize` | Sinh 1–2 câu cá nhân hóa từ CV | `DRAFT` |
+| `POST` | `/api/v1/speech/transcribe` | Speech-to-Text (PhoWhisper) | `DRAFT` |
+| `POST` | `/api/v1/audio/analyze` | Trích xuất đặc trưng âm thanh (Librosa) | `DRAFT` |
+| `POST` | `/api/v1/answers/evaluate` | Chấm điểm transcript theo rubric | `DRAFT` |
+| `POST` | `/api/v1/reports/insights` | Sinh nhận xét/đề xuất từ kết quả đã chấm | `DRAFT` |
 
 ### Quy ước giao tiếp chung (`DRAFT`)
 - Header nội bộ: `X-Internal-Api-Key` (hoặc service token) và `X-Correlation-Id` để truy vết log xuyên suốt 2 service.

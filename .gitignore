@@ -27,6 +27,7 @@
 datasets/raw/
 datasets/processed/
 ai/models/
+ai/storage/
 
 # =========================
 # Jupyter

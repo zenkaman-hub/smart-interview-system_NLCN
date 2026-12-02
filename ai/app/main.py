@@ -21,20 +21,31 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import CorrelationAndTimingMiddleware
+from app.pipelines.question_bank.index_store import LocalEmbeddingIndex
 
 logger = logging.getLogger("app.main")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Quản lý sự kiện khởi động và tắt ứng dụng (ghi nhận uptime, sau này nạp model tại đây)."""
+    """Quản lý sự kiện khởi động và tắt ứng dụng (ghi nhận uptime, tự tải lại vector index)."""
     app.state.started_at = time.monotonic()
     settings: Settings = app.state.settings
+
+    index = LocalEmbeddingIndex(
+        storage_dir=settings.get_embedding_cache_path(),
+        model_name=settings.embedding_model,
+    )
+    loaded = index.load()
+    app.state.embedding_index = index
+
     logger.info(
-        "Starting %s v%s (env=%s)",
+        "Starting %s v%s (env=%s, embedding_index_loaded=%s, indexed_questions=%d)",
         settings.app_name,
         settings.app_version,
         settings.app_env,
+        loaded,
+        index.count,
     )
     yield
     logger.info("Shutting down %s", settings.app_name)

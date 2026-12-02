@@ -23,7 +23,7 @@
 - **Kiến trúc tổng thể (Modular Monolith + AI Service)**:
   - **Frontend**: Next.js (Dashboard, CV, Setup, Interview Room, Report, History, Progress, Admin).
   - **Core Backend**: Java Spring Boot (REST API, JWT, phân quyền, validation, transaction, Question Selector orchestration, lưu dữ liệu nghiệp vụ vào MySQL).
-  - **AI Backend**: Python FastAPI (CV parsing bằng PyMuPDF/pypdf + LLM, ASR bằng `vinai/PhoWhisper-small`, Audio features bằng `librosa`, Embedding bằng `multilingual-e5-base` / `BGE-M3`, LLM rubric evaluation & personalized questions bằng Gemini).
+  - **AI Backend**: Python FastAPI (CV parsing bằng PyMuPDF/pypdf + LLM, ASR bằng `vinai/PhoWhisper-small`, Audio features bằng `librosa`, Embedding bằng `multilingual-e5-base` / `BGE-M3`, Metadata Suggestion & LLM rubric evaluation & personalized questions qua `LLMClient` Adapter — mặc định `FreeLLMAPI` Gateway, hỗ trợ đổi sang Gemini/OpenRouter theo `DEC-006`).
   - **Database**: MySQL 8.x (`smart_interview_db`). Chỉ Spring Boot mới ghi trực tiếp vào MySQL.
   - **Storage**: Local folder khi dev (`storage/cvs`, `storage/audios`).
 
@@ -71,7 +71,7 @@ Hệ thống có 17 bảng trong script SQL (`smart_interview_db` tại `databas
    - Trong tài liệu đặc tả (Mục 4.4) đề xuất quan hệ `N-N` qua `question_positions` và `question_topics`.
    - Trong file SQL hiện tại đang thiết kế quan hệ `1-N` trực tiếp (`topic_id`, `position_id` nằm trong bảng `questions`).
 2. **Bảng `evaluations`**:
-   - Trong đặc tả (Mục 5.4, 7.1, 11) quy định chấm theo `content_score`, `semantic_score`, `keyword_score`, `completeness_score`, `audio_score`, `final_score`, kèm `evidence`, `model_version`, `rubric_version` và **không** suy luận tính cách (`personality_label`).
+   - Trong đặc tả & `DEC-003` quy định chấm nội dung theo `content_score`, `relevance_score`, `keyword_score`, `completeness_score`, `final_score`, kèm `evidence`, `model_version`, `prompt_version`, `rubric_version`; tách riêng chỉ số âm thanh (`audio_analysis`) và **không** suy luận tính cách (`personality_label`).
    - Trong file SQL hiện tại vẫn còn các cột cũ (`politeness_score`, `positivity_score`, `coherence_score`, `personality_label`).
 3. **Luồng đóng góp câu hỏi cộng đồng & kiểm duyệt (`DEC-005`)**:
    - Mọi user đã đăng ký đều được gửi câu hỏi (`PENDING_REVIEW`); người đóng góp **không** được tự duyệt; người dùng phải xác nhận/chỉnh sửa từng trường metadata AI gợi ý trước khi gửi.
@@ -105,8 +105,8 @@ Hướng dẫn người dùng làm quen với luồng chuẩn của Spring Boot 
 ---
 
 ## 6. CÁC GIAI ĐOẠN SAU ĐÓ (TỔNG QUAN)
-- **Giai đoạn 2 (`question`)**: CRUD Question Bank, lọc câu hỏi động, quy trình duyệt câu hỏi (`PENDING` -> `ACTIVE`/`REJECTED`).
+- **Giai đoạn 2 (`question`)**: CRUD Question Bank, lọc câu hỏi động, luồng đóng góp & kiểm duyệt câu hỏi (`DRAFT` / `PENDING_REVIEW` -> `APPROVED` / `REJECTED` theo `DEC-002`, `DEC-005`).
 - **Giai đoạn 3 (`auth`, `user`, `cv`)**: Thêm Spring Security + JWT, đăng ký/đăng nhập, upload file PDF CV.
 - **Giai đoạn 4 (`interview`, `selector`)**: Tạo Interview Config & Session, viết thuật toán `QuestionSelector` (Hard filter + Relevance + Novelty + Diversity theo Sequential Selection).
-- **Giai đoạn 5 (`answer`, `evaluation`, `aiintegration`)**: Upload Audio, tích hợp gọi sang Python FastAPI (PhoWhisper, Librosa, Gemini Rubric Evaluation).
+- **Giai đoạn 5 (`answer`, `evaluation`, `aiintegration`)**: Upload Audio, tích hợp gọi sang Python FastAPI (PhoWhisper, Librosa, LLM Rubric Evaluation qua `LLMClient` Adapter).
 - **Giai đoạn 6 (`report`)**: Tổng hợp `SessionReport`, API xem lịch sử (`History`) và biểu đồ tiến bộ (`Progress`).

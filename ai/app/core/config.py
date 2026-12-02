@@ -39,6 +39,11 @@ class Settings(BaseSettings):
 
     # Cấu hình Embedding & LLM Gateway (DEC-006)
     embedding_model: str = Field(default="intfloat/multilingual-e5-base")
+    embedding_device: str = Field(default="auto")
+    embedding_batch_size: int = Field(default=32, ge=1, le=256)
+    embedding_max_texts_per_request: int = Field(default=64, ge=1, le=512)
+    embedding_max_text_length: int = Field(default=4000, ge=16, le=32000)
+    embedding_cache_dir: str = Field(default="storage/embeddings")
     llm_base_url: str = Field(default="http://localhost:4000/v1")
     llm_api_key: str = Field(default="")
     llm_model: str = Field(default="")
@@ -48,6 +53,13 @@ class Settings(BaseSettings):
     def get_cors_origins_list(self) -> list[str]:
         """Tách chuỗi CORS_ORIGINS thành danh sách origin sạch."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    def get_embedding_cache_path(self) -> Path:
+        """Trả về đường dẫn thư mục lưu chỉ mục vector embedding (hỗ trợ đường dẫn tương đối)."""
+        cache_path = Path(self.embedding_cache_dir)
+        if cache_path.is_absolute():
+            return cache_path
+        return AI_ROOT / cache_path
 
 
 @lru_cache(maxsize=1)

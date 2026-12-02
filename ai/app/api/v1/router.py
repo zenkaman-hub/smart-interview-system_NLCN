@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
+from app.api.v1.endpoints.embeddings import router as embeddings_router
 from app.core.security import verify_internal_api_key
 
 api_v1_router = APIRouter(
@@ -16,7 +17,8 @@ api_v1_router = APIRouter(
     dependencies=[Depends(verify_internal_api_key)],
 )
 
-# Các router Task 2–4 sẽ được gắn vào đây:
-# - POST /api/v1/embeddings
+api_v1_router.include_router(embeddings_router)
+
+# Các router Task 3–4 sẽ được gắn tiếp vào đây:
 # - POST /api/v1/questions/duplicates
 # - POST /api/v1/questions/suggest-metadata
