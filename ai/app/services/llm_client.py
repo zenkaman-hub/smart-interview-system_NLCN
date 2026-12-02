@@ -162,8 +162,9 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
         default_model: str,
         provider: str = "freellmapi",
         fallback_models: Sequence[str] | None = None,
-        timeout_seconds: float = 30.0,
+        timeout_seconds: float = 45.0,
         max_retries: int = 2,
+        default_max_tokens: int | None = 900,
         retry_backoff_seconds: float = 0.5,
         client: Any | None = None,
     ) -> None:
@@ -175,6 +176,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
         self.fallback_models = [m.strip() for m in (fallback_models or []) if m.strip()]
         self.timeout_seconds = float(timeout_seconds)
         self.max_retries = max(0, int(max_retries))
+        self.default_max_tokens = default_max_tokens
         self.retry_backoff_seconds = max(0.0, float(retry_backoff_seconds))
         self._client = client
 
@@ -242,8 +244,11 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
         if name == "APIConnectionError":
             return ("LLM_CONNECTION_ERROR", 503, True, False)
 
-        if name in ("NotFoundError", "RateLimitError", "InternalServerError") or status_code in (
-            404,
+        if name == "NotFoundError" or status_code == 404:
+            # Model không tồn tại -> không retry vô ích trên cùng model, chuyển ngay sang fallback
+            return ("LLM_MODEL_UNAVAILABLE", 503, False, True)
+
+        if name in ("RateLimitError", "InternalServerError") or status_code in (
             429,
             500,
             502,
@@ -252,7 +257,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
         ):
             return ("LLM_MODEL_UNAVAILABLE", 503, True, True)
 
-        if name == "BadRequestError" or status_code == 400:
+        if name in ("BadRequestError", "UnprocessableEntityError") or status_code in (400, 422):
             return ("LLM_BAD_REQUEST", 502, False, True)
 
         return ("LLM_GATEWAY_ERROR", 502, False, True)
@@ -316,6 +321,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
         candidates = self._build_candidate_models(model)
         requested_model = candidates[0]
         effective_timeout = float(timeout_seconds if timeout_seconds is not None else self.timeout_seconds)
+        effective_max_tokens = max_tokens if max_tokens is not None else self.default_max_tokens
 
         last_error_code = "LLM_MODEL_UNAVAILABLE"
         last_status_code = 503
@@ -333,7 +339,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
                         model=candidate_model,
                         messages=messages,
                         temperature=temperature,
-                        max_tokens=max_tokens,
+                        max_tokens=effective_max_tokens,
                         timeout_seconds=effective_timeout,
                         response_format=response_format,
                     )
@@ -352,13 +358,15 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
                     if expect_json:
                         parsed_json = extract_json_from_text(content)
 
+                    usage_stats = self._extract_usage(raw)
                     logger.info(
-                        "LLM call OK | provider=%s | model=%s | actual_model=%s | attempt=%d | latency_ms=%.2f | fallback=%s | json=%s",
+                        "LLM call OK | provider=%s | model=%s | actual_model=%s | attempt=%d | latency_ms=%.2f | tokens=%s | fallback=%s | json=%s",
                         self.provider,
                         candidate_model,
                         actual_model,
                         attempt,
                         latency_ms,
+                        usage_stats.get("total_tokens", "-"),
                         used_fallback,
                         expect_json,
                     )
@@ -369,7 +377,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
                         provider=self.provider,
                         latency_ms=latency_ms,
                         finish_reason=finish_reason,
-                        usage=self._extract_usage(raw),
+                        usage=usage_stats,
                         used_fallback=used_fallback,
                         parsed_json=parsed_json,
                     )
@@ -558,9 +566,9 @@ LLMClient = OpenAICompatibleLLMClient
 
 
 def create_llm_client(settings: Settings | None = None) -> LLMClient:
-    """Khởi tạo thực thể `OpenAICompatibleLLMClient` từ cấu hình môi trường."""
+    """Khởi tạo thực thể `LLMClient` từ cấu hình môi trường."""
     active_settings = settings or get_settings()
-    return OpenAICompatibleLLMClient(
+    return LLMClient(
         base_url=active_settings.llm_base_url,
         api_key=active_settings.llm_api_key,
         default_model=active_settings.llm_model,
@@ -568,6 +576,7 @@ def create_llm_client(settings: Settings | None = None) -> LLMClient:
         fallback_models=active_settings.get_llm_fallback_models_list(),
         timeout_seconds=active_settings.llm_timeout_seconds,
         max_retries=active_settings.llm_max_retries,
+        default_max_tokens=active_settings.llm_max_tokens,
     )
 
 

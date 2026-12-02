@@ -56,8 +56,9 @@ class Settings(BaseSettings):
     llm_api_key: str = Field(default="")
     llm_model: str = Field(default="auto:default")
     llm_fallback_models: str = Field(default="")
-    llm_timeout_seconds: int = Field(default=30, ge=1, le=300)
+    llm_timeout_seconds: int = Field(default=45, ge=1, le=300)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
+    llm_max_tokens: int = Field(default=900, ge=64, le=8192)
 
     def get_cors_origins_list(self) -> list[str]:
         """Tách chuỗi CORS_ORIGINS thành danh sách origin sạch."""
