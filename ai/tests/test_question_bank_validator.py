@@ -100,6 +100,19 @@ class TestQuestionBankValidator(unittest.TestCase):
         self.assertIn("INVALID_POSITION_ID", codes)
         self.assertIn("INVALID_TOPIC_ID", codes)
 
+    def test_field_position_mismatch(self) -> None:
+        """position_ids chứa vị trí mà lĩnh vực cha không có trong field_ids phải báo lỗi."""
+        rec = make_base_record(
+            field_ids=["GENERAL_IT"],
+            position_ids=["GENERAL_IT", "BACKEND_DEVELOPER", "DEVOPS_ENGINEER"],
+        )
+        errors, _ = validate_record(rec, self.taxonomy)
+        mismatch_errors = [e for e in errors if e.code == "FIELD_POSITION_MISMATCH"]
+        self.assertEqual(len(mismatch_errors), 2)
+        messages = " ".join(e.message for e in mismatch_errors)
+        self.assertIn("SOFTWARE_ENGINEERING", messages)
+        self.assertIn("DEVOPS_CLOUD", messages)
+
     def test_short_or_empty_question_text(self) -> None:
         """Câu hỏi rỗng hoặc quá ngắn phải báo lỗi."""
         errors_empty, _ = validate_record(make_base_record(question_text="   "), self.taxonomy)

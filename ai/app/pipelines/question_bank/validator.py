@@ -92,6 +92,7 @@ class TaxonomyData:
     field_ids: set[str]
     position_ids: set[str]
     topic_ids: set[str]
+    position_to_field: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -157,6 +158,11 @@ def load_taxonomy(path: Path = DEFAULT_TAXONOMY_PATH) -> TaxonomyData:
         field_ids={item["id"] for item in raw["fields"]},
         position_ids={item["id"] for item in raw["positions"]},
         topic_ids={item["id"] for item in raw["topics"]},
+        position_to_field={
+            item["id"]: item["field_id"]
+            for item in raw["positions"]
+            if "field_id" in item
+        },
     )
 
 
@@ -437,6 +443,36 @@ def validate_record(
                                 field=field_name,
                             )
                         )
+
+    # 5b. Kiểm tra tính nhất quán giữa field_ids và position_ids
+    if (
+        isinstance(record.get("field_ids"), list)
+        and isinstance(record.get("position_ids"), list)
+        and taxonomy.position_to_field
+    ):
+        present_fields = {f for f in record["field_ids"] if isinstance(f, str)}
+        missing_field_positions: dict[str, list[str]] = {}
+        for pos in record["position_ids"]:
+            if isinstance(pos, str) and pos in taxonomy.position_to_field:
+                parent_field = taxonomy.position_to_field[pos]
+                if parent_field not in present_fields:
+                    missing_field_positions.setdefault(parent_field, []).append(pos)
+        for missing_field, positions in sorted(missing_field_positions.items()):
+            pos_list = ", ".join(positions)
+            errors.append(
+                ValidationIssue(
+                    severity="ERROR",
+                    code="FIELD_POSITION_MISMATCH",
+                    message=(
+                        f"position_ids có [{pos_list}] thuộc lĩnh vực '{missing_field}' "
+                        f"nhưng field_ids chưa bao gồm '{missing_field}'."
+                    ),
+                    file=file_name,
+                    line=line_no,
+                    question_id=qid,
+                    field="field_ids",
+                )
+            )
 
     # 6. Kiểm tra intent, source, source_license và các danh sách nội dung
     if "intent" in record:
