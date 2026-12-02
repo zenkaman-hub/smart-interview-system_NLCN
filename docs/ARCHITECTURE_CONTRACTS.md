@@ -114,6 +114,7 @@ Hiện có **4 điểm cần đồng bộ giữa `database/init.sql` và đặc 
 - Mọi response từ pipeline AI bắt buộc trả kèm metadata phiên bản: `model_version`, `pipeline_version`, `prompt_version` (nếu dùng LLM), `rubric_version` (nếu chấm điểm).
 
 ### Quy ước tích hợp LLM (`DEC-006`)
-- Cấu hình qua biến môi trường: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` thông qua `LLMClient` adapter (tương thích OpenAI, mặc định nối FreeLLMAPI Gateway và có thể đổi sang Gemini/OpenRouter không cần sửa nghiệp vụ).
-- Bắt buộc có `timeout`, `retry` giới hạn và cơ chế `fallback`; ghi log `provider`/`model`/`latency`/`status`, **không** ghi API key hoặc dữ liệu nhạy cảm vào log.
+- Cấu hình qua biến môi trường: `LLM_BASE_URL` (mặc định FreeLLMAPI Docker local `http://localhost:3001/v1`), `LLM_API_KEY`, `LLM_MODEL` (VD `auto:default` hoặc tên model cụ thể khi benchmark) thông qua `LLMClient` adapter (tương thích OpenAI, có thể đổi sang Gemini/OpenRouter không cần sửa nghiệp vụ).
+- Bắt buộc có `timeout` (khuyến nghị `45s`), `retry` giới hạn (`2`), `max_tokens` hợp lý cho từng tác vụ và cơ chế `fallback`; ghi log `provider`/`model`/`latency`/`status`, **không** ghi API key hoặc dữ liệu nhạy cảm vào log.
+- Tối ưu token ngay từ thiết kế prompt: sắp xếp **Tĩnh trước (system prompt, schema, quy tắc) – Động sau (câu hỏi/transcript)** để tận dụng Prompt Caching; áp dụng **Dynamic Context** (chỉ truyền enum/phần taxonomy liên quan thay vì nhét nguyên `taxonomy.v1.json`); đặt `temperature = 0` cho tác vụ trích xuất/chấm điểm.
 - Đầu ra LLM luôn được kiểm tra lại bằng JSON Schema / Pydantic trước khi trả về Spring Boot.

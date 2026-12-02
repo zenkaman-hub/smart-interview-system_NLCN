@@ -28,44 +28,55 @@
   - `ai/app/main.py` (`create_app()`, `lifespan`, CORS, middleware, exception handlers).
 - Unit tests: `ai/tests/test_health_and_errors.py` (5 test pass) + `ai/tests/test_question_bank_validator.py` (9 test pass).
 
+### Tuần 3 — Task 2: Embedding Service & Local Vector Index (`DONE`)
+- **Adapter & Service:** `ai/app/pipelines/question_bank/embedding.py`, `ai/app/pipelines/question_bank/index_store.py`, `ai/app/services/embedding_service.py` (tích hợp `intfloat/multilingual-e5-base`, chuẩn hóa Unicode NFC + tiền tố `query:`/`passage:` + L2 norm, lazy-load đa luồng, tự chọn CUDA/CPU).
+- **API & Schemas:** `ai/app/schemas/embedding.py`, `ai/app/api/v1/endpoints/embeddings.py` (`POST /api/v1/embeddings`, `POST /api/v1/embeddings/index/sync`), local vector cache lưu tại `ai/storage/embeddings/` (gitignore).
+- **Benchmark baseline:** `ai/experiments/embedding_benchmark/e5_base_baseline_report.md` (RTX 2050: `16.56 ms/câu`, CPU: `43.15 ms/câu`, VRAM ~`1.1 GB`).
+
+### Tuần 3 — Task 3: Duplicate Detection (`DONE`)
+- **Service & API:** `ai/app/services/duplicate_service.py`, `ai/app/schemas/duplicate.py`, `ai/app/api/v1/endpoints/duplicate.py` (`POST /api/v1/questions/duplicates` — chỉ cảnh báo kèm similarity score, không tự xóa theo `DEC-005`).
+
+### Tuần 3 — T3.10: Triển khai FreeLLMAPI Gateway Local (`DONE`)
+- Đã dựng **FreeLLMAPI** (`tashfeenahmed/freellmapi`) bằng Docker ngoài thư mục repo, lắng nghe tại **`http://localhost:3001/v1`**.
+- Đã cấu hình chuỗi **`Default` (`LLM_MODEL=auto:default`)** ở chế độ **Manual (ưu tiên theo thứ tự từ trên xuống dưới)** với 4 model đã chốt:
+  1. `Gemini 2.5 Flash` *(Google AI Studio — Chính)*
+  2. `Qwen3.8 27B` *(Groq — Fallback #1)*
+  3. `GPT Oss 120B` *(Groq — Fallback #2)*
+  4. `Gemma 4 31B` *(OpenRouter — Fallback #3)*
+- Đã tắt các provider `no key needed / keyless` không cần thiết.
+
 ---
 
-## 2. Nhiệm vụ bàn giao tiếp theo — Tuần 3, Task 2: Embedding Service
+## 2. Nhiệm vụ bàn giao tiếp theo — Tuần 3, Task 4: `LLMClient` Adapter & `MetadataSuggestionService`
 
-> **Vai trò gợi ý:** AI Agent B — Selector & Embedding  
-> **Mục tiêu:** Tích hợp mô hình `intfloat/multilingual-e5-base`, tạo dịch vụ embedding có chuẩn hóa đầu vào, hỗ trợ cache/local index, và mở endpoint `POST /api/v1/embeddings`.
+> **Vai trò gợi ý:** AI Agent D / AI Agent E — LLM Integration & Metadata Suggestion  
+> **Mục tiêu:** Xây dựng lớp `LLMClient` chuẩn OpenAI nối với FreeLLMAPI Gateway, triển khai `MetadataSuggestionService` tách biệt khỏi `EmbeddingService`, mở endpoint `POST /api/v1/questions/suggest-metadata` và chạy benchmark đối chứng ≥ 2 mô hình.
 
 ### 2.1. Yêu cầu kỹ thuật bắt buộc
-1. **Mô hình & Tiền xử lý (`intfloat/multilingual-e5-base`):**
-   - Tuân thủ đúng yêu cầu của model card `multilingual-e5-base`: hỗ trợ tiền tố bất đối xứng `query: ` và `passage: ` (ví dụ cho phép chọn `input_type: "query" | "passage"` trong request, mặc định hợp lý và chuẩn hóa khoảng trắng/Unicode NFC).
-   - Chuẩn hóa vector L2 (`normalize_embeddings=True`) để tính cosine similarity chính xác bằng dot product.
-   - Tải model **một lần** (lazy-load có khóa hoặc qua `lifespan`), không nạp lại model theo từng request; hỗ trợ cấu hình thiết bị (`cpu` / `cuda` tự động hoặc qua `.env`).
-2. **Tách rõ tầng xử lý (theo `PLAN.md` Mục 2.2):**
-   - `ai/app/pipelines/question_bank/embedding.py` (hoặc `ai/app/models/embedding_model.py` + `ai/app/services/embedding_service.py`): bọc model loader qua adapter để sau này dễ so sánh/đổi sang `BAAI/bge-m3`.
-   - Local cache / local index cho tập Question Bank (VD lưu dưới `ai/storage/embeddings/` — nhớ gitignore, không commit file vector nhị phân lớn lên Git).
-   - Viết script CLI nhỏ (VD `ai/scripts/build_question_embeddings.py`) để tạo & cache embedding cho 255 câu hỏi hiện có, phục vụ ngay cho **Task 3 (Duplicate Detection)**.
-3. **API Endpoint & Schema (`POST /api/v1/embeddings`):**
-   - Gắn vào `ai/app/api/v1/router.py` (kế thừa sẵn `verify_internal_api_key` và prefix `/api/v1`).
-   - Dùng `ApiResponse[EmbeddingResponseData]` và `PipelineMeta` trong `ai/app/schemas/common.py` (trả kèm `model_version`, `pipeline_version`, `dimension`, danh sách `embeddings`).
-   - Giới hạn kích thước batch và độ dài text hợp lý bằng Pydantic để tránh OOM; ném `AppException` rõ ràng khi lỗi.
-4. **Ranh giới không được vi phạm:**
-   - `multilingual-e5-base` chỉ dùng cho embedding/semantic similarity, **không** dùng để sinh metadata (`DEC-006`).
-   - Không tạo database nghiệp vụ riêng thay Spring Boot; không sửa `taxonomy.v1.json` hay `question.schema.v1.json`.
-   - Không hardcode đường dẫn tuyệt đối của máy cá nhân.
-5. **Quy ước mã nguồn & Kiểm thử:**
+1. **Cập nhật cấu hình môi trường (`ai/.env.example`, `ai/app/core/config.py`):**
+   - Cập nhật default `LLM_BASE_URL=http://localhost:3001/v1`, `LLM_MODEL=auto:default`, `LLM_TIMEOUT_SECONDS=45`, `LLM_MAX_RETRIES=2`, bổ sung cấu hình `LLM_MAX_TOKENS` hợp lý.
+2. **Xây dựng `LLMClient` Adapter (`DEC-006`):**
+   - Giao tiếp chuẩn OpenAI (`/v1/chat/completions`) qua `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` — hỗ trợ override `model` theo từng request để phục vụ benchmark.
+   - Bắt buộc có `timeout`, `retry` giới hạn (cho lỗi tạm thời/429/5xx), `max_tokens`, `temperature` (mặc định `0` cho JSON extraction), xử lý tách sạch JSON nếu model bọc trong markdown ```` ```json ... ``` ````.
+   - Ghi log an toàn: `provider`/`model` thực tế trả về, `latency_ms`, `status`, `token_usage` (nếu có); **tuyệt đối không** log `LLM_API_KEY` hay dữ liệu nhạy cảm.
+3. **Xây dựng `MetadataSuggestionService` & Endpoint `POST /api/v1/questions/suggest-metadata`:**
+   - Tách biệt hoàn toàn khỏi `EmbeddingService` (`DEC-005`, `DEC-006`).
+   - Đầu vào tối thiểu: `question_text`, `position_ids` / `position`, `topic_ids` / `topic` (và tùy chọn `target_level`).
+   - **Tối ưu token:** Prompt sắp xếp **Tĩnh trước – Động sau** (tận dụng Prompt Caching) và áp dụng **Dynamic Context** (chỉ truyền enum chuẩn + phần taxonomy liên quan thay vì nhét toàn bộ `taxonomy.v1.json`).
+   - Đầu ra: validate nghiêm ngặt bằng Pydantic theo các enum `LOCKED` (`question_type`, `difficulty`, `applicable_levels`, `cognitive_level`, `core_concepts`, `expected_keywords`, `rubric_criteria`, `answer_outline`), trả kèm `PipelineMeta` (`model_version`, `pipeline_version`, `prompt_version`).
+   - Phục vụ đồng thời **luồng đóng góp cộng đồng (`DEC-005`)** và **chế độ Custom Session (`DEC-008`)** — đầu ra chỉ mang tính đề xuất, không tự xác nhận/duyệt.
+4. **Kiểm thử & Benchmark:**
+   - Viết unit test bằng `unittest` (mock HTTP/LLMClient — không gọi API thật trong CI) kiểm tra: parse JSON sạch/bọc markdown, retry & timeout, validate Pydantic 422/502, không lộ API key trong log.
+   - Viết script benchmark nhỏ so sánh **≥ 2 model** qua FreeLLMAPI (vd `Gemini 2.5 Flash` vs `Qwen3.8 27B`) về tỷ lệ hợp lệ JSON Schema, chất lượng rubric/concepts và latency.
    - **Đầu mỗi tệp Python có chú thích tiếng Việt giới thiệu chức năng tệp; từng hàm có chú thích ngắn gọn.**
-   - Viết unit test bằng `unittest` (mock model embedding để test chạy nhanh, không cần tải model 1GB khi chạy CI) kiểm tra:
-     - Chuẩn hóa đầu vào & gắn đúng tiền tố `query:` / `passage:`.
-     - Tính nhất quán kích thước vector (`dimension`) và độ dài vector L2 = 1.
-     - API `POST /api/v1/embeddings` trả đúng `ApiResponse`, validate lỗi 422 khi danh sách rỗng/quá giới hạn.
-     - Lưu & nạp local cache/index thành công.
-   - Đảm bảo toàn bộ test cũ (`14` test) + test mới đều pass 100%.
 
 ---
 
-## 3. Các bước kế tiếp sau Task 2
-- **Tuần 3 — Task 3:** Duplicate Detection (`POST /api/v1/questions/duplicates` + xuất báo cáo CSV/HTML top-k câu tương tự trên 255 câu; chỉ cảnh báo, không tự xóa).
-- **Tuần 3 — Task 4:** `LLMClient` Adapter + `FreeLLMAPI` Gateway + `MetadataSuggestionService` (`POST /api/v1/questions/suggest-metadata`) + benchmark ≥ 2 mô hình.
+## 3. Các bước kế tiếp sau Task 4
+- **Tuần 4:** Question Selector v1 (`Hard Filter` + `Relevance` + `Novelty` + `Diversity` + `Sequential Selection`).
+- **Tuần 5:** CV Parsing (`POST /api/v1/cv/parse`) + Personalized Questions (`POST /api/v1/questions/personalize`).
+- **Tuần 6:** Speech-to-Text (`PhoWhisper-small`) + Audio Analysis (`Librosa`). *(Lưu ý phần cứng: RTX 2050 4 GB VRAM — khi chạy chung `PhoWhisper` và `e5-base`, cân nhắc chuyển `e5-base` sang CPU để tránh `CUDA OOM`.)*
+- **Tuần 7:** Answer Evaluation (`DEC-007`: Hybrid 3 khối + Pre-check Gate + 2 rubric `technical-v1` / `behavioral-v1` STAR) + Report Insights.
 
 ---
 

@@ -51,9 +51,11 @@ class Settings(BaseSettings):
     duplicate_moderate_threshold: float = Field(default=0.80, ge=0.0, le=1.0)
     duplicate_default_top_k: int = Field(default=5, ge=1, le=50)
 
-    llm_base_url: str = Field(default="http://localhost:4000/v1")
+    llm_provider: str = Field(default="freellmapi")
+    llm_base_url: str = Field(default="http://localhost:3001/v1")
     llm_api_key: str = Field(default="")
-    llm_model: str = Field(default="")
+    llm_model: str = Field(default="auto:default")
+    llm_fallback_models: str = Field(default="")
     llm_timeout_seconds: int = Field(default=30, ge=1, le=300)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
 
@@ -67,6 +69,10 @@ class Settings(BaseSettings):
         if cache_path.is_absolute():
             return cache_path
         return AI_ROOT / cache_path
+
+    def get_llm_fallback_models_list(self) -> list[str]:
+        """Tách chuỗi `LLM_FALLBACK_MODELS` thành danh sách tên model dự phòng sạch."""
+        return [m.strip() for m in self.llm_fallback_models.split(",") if m.strip()]
 
 
 @lru_cache(maxsize=1)

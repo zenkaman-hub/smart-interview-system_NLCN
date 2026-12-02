@@ -1,0 +1,1536 @@
+{
+  "gateway_base_url": "http://localhost:3001/v1",
+  "test_question_count": 10,
+  "models": [
+    {
+      "model": "gemini-2.5-flash",
+      "total_questions": 10,
+      "json_valid_count": 2,
+      "json_valid_rate_pct": 20.0,
+      "schema_valid_count": 2,
+      "schema_valid_rate_pct": 20.0,
+      "error_count": 8,
+      "avg_latency_ms": 6042.72,
+      "min_latency_ms": 3633.3,
+      "max_latency_ms": 8452.13,
+      "avg_total_tokens": 782.0,
+      "details": [
+        {
+          "id": "T01",
+          "status": "ok",
+          "actual_model": "gemini-2.5-flash",
+          "latency_ms": 8452.13,
+          "usage": {
+            "prompt_tokens": 366,
+            "completion_tokens": 428,
+            "total_tokens": 794
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "EASY",
+            "applicable_levels": [
+              "FRESHER",
+              "JUNIOR"
+            ],
+            "cognitive_level": "UNDERSTAND",
+            "intent": "Đánh giá sự hiểu biết cơ bản của ứng viên về các khái niệm nền tảng của hệ điều hành liên quan đến quản lý tiến trình và luồng.",
+            "core_concepts": [
+              "Process",
+              "Thread",
+              "Memory Space",
+              "Context Switching",
+              "Concurrency"
+            ],
+            "expected_keywords": [
+              "không gian bộ nhớ",
+              "tiến trình độc lập",
+              "luồng chia sẻ",
+              "context switching",
+              "chi phí tài nguyên"
+            ],
+            "rubric_criteria": [
+              "Giải thích rõ định nghĩa và sự khác biệt về không gian bộ nhớ giữa process và thread.",
+              "Nêu được ưu/nhược điểm và chi phí tài nguyên khi chuyển đổi ngữ cảnh (context switching).",
+              "Đưa ra được ví dụ thực tế về thời điểm nên dùng process hoặc thread trong phát triển backend."
+            ],
+            "answer_outline": "Process là một chương trình đang thực thi với không gian bộ nhớ riêng biệt, đảm bảo tính độc lập và an toàn cao nhưng tốn kém tài nguyên khi tạo mới hoặc chuyển đổi ngữ cảnh. Thread là đơn vị nhỏ hơn nằm bên trong process, chia sẻ chung không gian bộ nhớ của process đó giúp giao tiếp nhanh hơn và tiết kiệm tài nguyên, nhưng đòi hỏi cơ chế đồng bộ hóa để tránh xung đột dữ liệu.",
+            "follow_up_questions": [
+              "Làm thế nào để đồng bộ hóa giữa các thread khi truy cập cùng một tài nguyên chung?",
+              "Trong mô hình lập trình bất đồng bộ của Node.js hoặc Python, việc sử dụng thread hoạt động như thế nào?"
+            ]
+          }
+        },
+        {
+          "id": "T02",
+          "status": "ok",
+          "actual_model": "gemini-2.5-flash",
+          "latency_ms": 3633.3,
+          "usage": {
+            "prompt_tokens": 368,
+            "completion_tokens": 402,
+            "total_tokens": 770
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "FRESHER",
+              "JUNIOR",
+              "MIDDLE"
+            ],
+            "cognitive_level": "ANALYZE",
+            "intent": "Đánh giá khả năng phân tích và lựa chọn kiến trúc API phù hợp với bài toán thực tế của ứng dụng backend.",
+            "core_concepts": [
+              "RESTful architecture",
+              "SOAP protocol",
+              "HTTP methods",
+              "XML vs JSON",
+              "Statefulness vs Statelessness"
+            ],
+            "expected_keywords": [
+              "HTTP",
+              "JSON",
+              "XML",
+              "Stateless",
+              "WSDL",
+              "Performance"
+            ],
+            "rubric_criteria": [
+              "Nêu rõ các điểm khác biệt cơ bản về giao thức, định dạng dữ liệu và độ bảo mật.",
+              "Giải thích được ưu nhược điểm của từng loại.",
+              "Đưa ra tiêu chí lựa chọn REST API hợp lý trong các dự án thực tế."
+            ],
+            "answer_outline": "Trình bày định nghĩa và sự khác biệt cốt lõi giữa REST (dựa trên HTTP, hỗ trợ JSON/XML, linh hoạt) và SOAP (dựa trên XML, giao thức chuẩn WS-*, khắt khe hơn). Liệt kê các trường hợp nên chọn REST như khi cần hiệu suất cao, dễ tích hợp web/mobile, và phát triển nhanh.",
+            "follow_up_questions": [
+              "Làm thế nào để bảo mật cho REST API thay vì sử dụng WS-Security như trong SOAP?",
+              "Trong trường hợp hệ thống cũ đang dùng SOAP, bạn có chiến lược gì để chuyển đổi sang REST API?"
+            ]
+          }
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 2707.78,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.72,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.14,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.35,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.69,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.54,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.96,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-2.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.65,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-27b",
+      "total_questions": 10,
+      "json_valid_count": 2,
+      "json_valid_rate_pct": 20.0,
+      "schema_valid_count": 2,
+      "schema_valid_rate_pct": 20.0,
+      "error_count": 8,
+      "avg_latency_ms": 2486.99,
+      "min_latency_ms": 1113.96,
+      "max_latency_ms": 3860.03,
+      "avg_total_tokens": 815.0,
+      "details": [
+        {
+          "id": "T01",
+          "status": "ok",
+          "actual_model": "qwen/qwen3.8-27b",
+          "latency_ms": 3860.03,
+          "usage": {
+            "prompt_tokens": 375,
+            "completion_tokens": 419,
+            "total_tokens": 794
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "FRESHER",
+              "JUNIOR",
+              "MIDDLE"
+            ],
+            "cognitive_level": "UNDERSTAND",
+            "intent": "Đánh giá kiến thức nền tảng về quản lý tài nguyên và đa nhiệm trong hệ điều hành.",
+            "core_concepts": [
+              "Process",
+              "Thread",
+              "Memory Space",
+              "Context Switch",
+              "Concurrency"
+            ],
+            "expected_keywords": [
+              "bộ nhớ riêng",
+              "chia sẻ bộ nhớ",
+              "đơn vị lập lịch",
+              "chi phí tạo",
+              "đồng thời"
+            ],
+            "rubric_criteria": [
+              "Phân biệt rõ ràng không gian bộ nhớ (riêng biệt vs chia sẻ) giữa process và thread.",
+              "Giải thích được sự khác nhau về chi phí tạo và chuyển ngữ cảnh (context switch).",
+              "Nêu được mối quan hệ phụ thuộc (thread thuộc về process) và lợi ích của việc sử dụng thread."
+            ],
+            "answer_outline": "Process là đơn vị cơ bản của hệ điều hành, có không gian bộ nhớ riêng biệt và các tài nguyên độc lập, trong khi thread là luồng thực thi bên trong một process, chia sẻ không gian bộ nhớ và tài nguyên của process đó. Việc sử dụng thread giúp giảm chi phí tạo và chuyển ngữ cảnh so với process, đồng thời hỗ trợ xử lý song song hiệu quả hơn trong cùng một ứng dụng.",
+            "follow_up_questions": [
+              "Tại sao việc chia sẻ bộ nhớ giữa các thread lại tiềm ẩn rủi ro về race condition và deadlock?",
+              "Trong các ngôn ngữ như Java hay Go, cơ chế quản lý thread có điểm gì khác biệt so với hệ điều hành?"
+            ]
+          }
+        },
+        {
+          "id": "T02",
+          "status": "ok",
+          "actual_model": "qwen/qwen3.8-27b",
+          "latency_ms": 1113.96,
+          "usage": {
+            "prompt_tokens": 378,
+            "completion_tokens": 458,
+            "total_tokens": 836
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "ANALYZE",
+            "intent": "Đánh giá khả năng phân biệt kiến trúc API và kỹ năng ra quyết định kỹ thuật dựa trên ngữ cảnh hệ thống.",
+            "core_concepts": [
+              "REST",
+              "SOAP",
+              "HTTP",
+              "WSDL",
+              "Stateless"
+            ],
+            "expected_keywords": [
+              "Stateless",
+              "XML",
+              "JSON",
+              "WSDL",
+              "ACID",
+              "Performance"
+            ],
+            "rubric_criteria": [
+              "Nêu rõ sự khác biệt về giao thức, định dạng dữ liệu và cơ chế bảo mật giữa REST và SOAP.",
+              "Giải thích được các ưu điểm của REST như hiệu suất, độ phức tạp thấp và khả năng mở rộng.",
+              "Đưa ra các tiêu chí cụ thể (như môi trường mobile, tốc độ, tích hợp hệ thống cũ) để biện minh cho việc chọn REST."
+            ],
+            "answer_outline": "REST là kiến trúc dựa trên HTTP với các phương thức chuẩn (GET, POST...), thường dùng JSON và không có trạng thái (stateless), trong khi SOAP là giao thức dựa trên XML, sử dụng WSDL để mô tả dịch vụ và hỗ trợ các tính năng bảo mật/ACID mạnh mẽ. Nên chọn REST khi cần hiệu suất cao, độ phức tạp thấp, tích hợp với ứng dụng web/mobile hiện đại hoặc khi hệ thống yêu cầu khả năng mở rộng ngang (horizontal scaling) tốt.",
+            "follow_up_questions": [
+              "Làm thế nào để xử lý lỗi và xác thực trong REST API một cách an toàn?",
+              "Nếu hệ thống yêu cầu tính toàn vẹn dữ liệu (ACID) cao trong các giao dịch tài chính, bạn có cân nhắc dùng SOAP không? Vì sao?"
+            ]
+          }
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1208.99,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.01,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.67,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.52,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.26,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.24,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.69,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'qwen3.8-27b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.5,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "total_questions": 10,
+      "json_valid_count": 6,
+      "json_valid_rate_pct": 60.0,
+      "schema_valid_count": 6,
+      "schema_valid_rate_pct": 60.0,
+      "error_count": 4,
+      "avg_latency_ms": 2204.66,
+      "min_latency_ms": 1747.65,
+      "max_latency_ms": 2765.9,
+      "avg_total_tokens": 1223.5,
+      "details": [
+        {
+          "id": "T01",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 2117.71,
+          "usage": {
+            "prompt_tokens": 464,
+            "completion_tokens": 686,
+            "total_tokens": 1150
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "FRESHER",
+              "JUNIOR",
+              "MIDDLE"
+            ],
+            "cognitive_level": "ANALYZE",
+            "intent": "Đánh giá kiến thức về sự khác nhau giữa process và thread.",
+            "core_concepts": [
+              "Process",
+              "Thread",
+              "Context Switching",
+              "Shared Memory",
+              "Isolation"
+            ],
+            "expected_keywords": [
+              "process",
+              "thread",
+              "memory",
+              "context switch",
+              "concurrency",
+              "resource isolation"
+            ],
+            "rubric_criteria": [
+              "Định nghĩa đúng process và thread",
+              "So sánh các đặc điểm như độc lập, chia sẻ tài nguyên, chi phí tạo",
+              "Cung cấp ví dụ thực tế và giải thích ngắn gọn"
+            ],
+            "answer_outline": "Process là đơn vị thực thi độc lập với không gian bộ nhớ riêng, trong khi thread là luồng thực thi chia sẻ không gian bộ nhớ của process. Thread có chi phí tạo và chuyển ngữ cảnh thấp hơn, nhưng cần đồng bộ để tránh tranh chấp tài nguyên.",
+            "follow_up_questions": [
+              "Khi nào nên chọn thread thay vì process trong một hệ thống backend?",
+              "Bạn sẽ giải quyết vấn đề đồng bộ dữ liệu giữa các thread như thế nào?"
+            ]
+          }
+        },
+        {
+          "id": "T02",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 2100.14,
+          "usage": {
+            "prompt_tokens": 465,
+            "completion_tokens": 712,
+            "total_tokens": 1177
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "FRESHER",
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "ANALYZE",
+            "intent": "Đánh giá kiến thức về REST và SOAP cũng như khả năng lựa chọn API phù hợp.",
+            "core_concepts": [
+              "REST",
+              "SOAP",
+              "HTTP methods",
+              "Message format (JSON/XML)",
+              "Stateless vs stateful"
+            ],
+            "expected_keywords": [
+              "REST",
+              "SOAP",
+              "HTTP",
+              "JSON",
+              "XML",
+              "stateless",
+              "WSDL",
+              "lựa chọn"
+            ],
+            "rubric_criteria": [
+              "Giải thích sự khác biệt chính giữa REST và SOAP",
+              "Đánh giá ưu nhược điểm của từng kiến trúc",
+              "Đưa ra tiêu chí và trường hợp nên chọn REST"
+            ],
+            "answer_outline": "REST là kiến trúc dựa trên HTTP, không trạng thái, thường dùng JSON; SOAP là giao thức dựa trên XML, có hợp đồng WSDL và hỗ trợ tính năng bảo mật, giao dịch. So sánh các khía cạnh như giao thức, định dạng, trạng thái, công cụ và hiệu suất, sau đó nêu các tình huống thực tế (ứng dụng web/mobile, yêu cầu nhẹ, tốc độ phát triển) nên chọn REST.",
+            "follow_up_questions": [
+              "Bạn sẽ thiết kế một endpoint RESTful để hỗ trợ pagination như thế nào?",
+              "Khi dự án yêu cầu bảo mật và giao dịch phức tạp, bạn sẽ cân nhắc sử dụng SOAP hay REST và vì sao?"
+            ]
+          }
+        },
+        {
+          "id": "T03",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 1747.65,
+          "usage": {
+            "prompt_tokens": 465,
+            "completion_tokens": 725,
+            "total_tokens": 1190
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "UNDERSTAND",
+            "intent": "Đánh giá kiến thức về cách hoạt động của index và khả năng quyết định khi không nên dùng index.",
+            "core_concepts": [
+              "cấu trúc B‑Tree",
+              "selectivity",
+              "chi phí ghi",
+              "kích thước bảng",
+              "loại index (B‑Tree, hash)"
+            ],
+            "expected_keywords": [
+              "B‑Tree",
+              "hash index",
+              "query optimizer",
+              "write overhead",
+              "low selectivity",
+              "small table"
+            ],
+            "rubric_criteria": [
+              "Giải thích cơ chế hoạt động và cấu trúc của index",
+              "Liệt kê các trường hợp nên tạo index (cột tìm kiếm thường, high selectivity)",
+              "Nêu rõ các trường hợp không nên tạo index (ghi nhiều, low selectivity, bảng nhỏ)"
+            ],
+            "answer_outline": "Index trong DB quan hệ thường dựa trên cấu trúc B‑Tree, cho phép tìm kiếm O(log n) và hỗ trợ range query; optimizer sẽ sử dụng chúng khi các điều kiện WHERE có độ selectivity cao. Không nên tạo index khi bảng quá nhỏ, cột có giá trị không phân biệt (low selectivity), hoặc khi tần suất ghi/ cập nhật cao gây overhead lớn.",
+            "follow_up_questions": [
+              "Bạn sẽ chọn loại index nào cho cột có giá trị duy nhất và tại sao?",
+              "Làm thế nào bạn đo lường và tối ưu hiệu suất của index trong môi trường production?"
+            ]
+          }
+        },
+        {
+          "id": "T04",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 2765.9,
+          "usage": {
+            "prompt_tokens": 460,
+            "completion_tokens": 822,
+            "total_tokens": 1282
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "UNDERSTAND",
+            "intent": "Đánh giá kiến thức về phòng chống SQL Injection và XSS",
+            "core_concepts": [
+              "SQL Injection",
+              "Cross‑Site Scripting (XSS)",
+              "Input validation",
+              "Parameterized queries / Prepared statements",
+              "Output encoding & CSP"
+            ],
+            "expected_keywords": [
+              "SQL Injection",
+              "XSS",
+              "validation",
+              "parameterized query",
+              "escaping",
+              "CSP"
+            ],
+            "rubric_criteria": [
+              "Giải thích cơ chế tấn công và nguyên nhân gây ra SQL Injection và XSS",
+              "Mô tả các biện pháp phòng ngừa chính (validation, parameterized queries, escaping, CSP)",
+              "Cung cấp ví dụ thực tế hoặc lời khuyên triển khai hiệu quả"
+            ],
+            "answer_outline": "SQL Injection là lỗi khi dữ liệu người dùng được chèn trực tiếp vào câu lệnh SQL mà không được xử lý, có thể phòng ngừa bằng việc sử dụng prepared statements và validation. XSS là việc chèn mã JavaScript độc hại vào trang web, cần ngăn chặn bằng việc escape output, sử dụng Content Security Policy và kiểm tra đầu vào.",
+            "follow_up_questions": [
+              "Bạn sẽ thiết kế quy trình kiểm thử bảo mật để phát hiện SQL Injection như thế nào?",
+              "Khi triển khai CSP, những lưu ý nào quan trọng để không gây gián đoạn chức năng trang web?"
+            ]
+          }
+        },
+        {
+          "id": "T05",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 2365.09,
+          "usage": {
+            "prompt_tokens": 465,
+            "completion_tokens": 761,
+            "total_tokens": 1226
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "ANALYZE",
+            "intent": "Đánh giá kiến thức về sự khác nhau giữa container và VM cũng như lợi ích khi dùng Docker trong CI/CD.",
+            "core_concepts": [
+              "Container",
+              "Virtual Machine",
+              "Isolation",
+              "Image",
+              "CI/CD pipeline"
+            ],
+            "expected_keywords": [
+              "container",
+              "virtual machine",
+              "isolation",
+              "lightweight",
+              "deployment",
+              "pipeline"
+            ],
+            "rubric_criteria": [
+              "So sánh đúng kiến trúc và cách hoạt động của container và VM",
+              "Giải thích rõ lợi ích của Docker trong CI/CD (tốc độ, nhất quán, tài nguyên)",
+              "Sử dụng thuật ngữ và ví dụ thực tế, trả lời đầy đủ, không sai lệch"
+            ],
+            "answer_outline": "Container chia sẻ kernel hệ điều hành, nhẹ hơn và khởi động nhanh, trong khi VM chạy hệ điều hành đầy đủ, nặng hơn và tiêu tốn tài nguyên. Khi dùng Docker trong CI/CD, các pipeline có thể xây dựng, kiểm thử và triển khai ứng dụng một cách nhất quán, giảm thời gian khởi động và chi phí hạ tầng.",
+            "follow_up_questions": [
+              "Bạn sẽ cấu hình Docker trong pipeline CI/CD như thế nào để tối ưu thời gian build?",
+              "Trong trường hợp nào bạn nên chọn VM thay vì container và vì sao?"
+            ]
+          }
+        },
+        {
+          "id": "T06",
+          "status": "ok",
+          "actual_model": "openai/gpt-oss-120b",
+          "latency_ms": 2131.5,
+          "usage": {
+            "prompt_tokens": 469,
+            "completion_tokens": 847,
+            "total_tokens": 1316
+          },
+          "json_valid": true,
+          "schema_valid": true,
+          "validation_errors": [],
+          "output": {
+            "question_type": "TECHNICAL",
+            "difficulty": "MEDIUM",
+            "applicable_levels": [
+              "JUNIOR",
+              "MIDDLE",
+              "SENIOR"
+            ],
+            "cognitive_level": "UNDERSTAND",
+            "intent": "Đánh giá kiến thức về overfitting và các phương pháp giảm thiểu trong Machine Learning.",
+            "core_concepts": [
+              "Overfitting",
+              "Generalization",
+              "Regularization",
+              "Cross-validation",
+              "Data augmentation"
+            ],
+            "expected_keywords": [
+              "overfitting",
+              "regularization",
+              "cross-validation",
+              "dropout",
+              "early stopping",
+              "data augmentation"
+            ],
+            "rubric_criteria": [
+              "Định nghĩa chính xác overfitting và nguyên nhân gây ra",
+              "Liệt kê ít nhất ba kỹ thuật giảm overfitting và giải thích ngắn gọn",
+              "Đánh giá ưu nhược điểm hoặc cách áp dụng phù hợp của các kỹ thuật đã nêu"
+            ],
+            "answer_outline": "Overfitting là hiện tượng mô hình học quá mức vào dữ liệu huấn luyện, dẫn đến khả năng dự đoán kém trên dữ liệu mới. Để giảm overfitting, có thể áp dụng các kỹ thuật như regularization (L1/L2), dropout, early stopping, cross‑validation và tăng dữ liệu (data augmentation), mỗi kỹ thuật có cách hoạt động và ưu nhược điểm riêng.",
+            "follow_up_questions": [
+              "Khi dữ liệu huấn luyện hạn chế, bạn sẽ ưu tiên sử dụng kỹ thuật nào để giảm overfitting và vì sao?",
+              "Làm thế nào để phát hiện mô hình đang overfit thông qua biểu đồ học (learning curve) hoặc các chỉ số đánh giá?"
+            ]
+          }
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gpt-oss-120b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.28,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gpt-oss-120b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1018.97,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gpt-oss-120b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.54,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gpt-oss-120b' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.35,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gemma-4-31b-it",
+      "total_questions": 10,
+      "json_valid_count": 0,
+      "json_valid_rate_pct": 0.0,
+      "schema_valid_count": 0,
+      "schema_valid_rate_pct": 0.0,
+      "error_count": 10,
+      "avg_latency_ms": null,
+      "min_latency_ms": null,
+      "max_latency_ms": null,
+      "avg_total_tokens": null,
+      "details": [
+        {
+          "id": "T01",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 91396.97,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T02",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.56,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1781.4,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.55,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.33,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.8,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.62,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.83,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.77,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemma-4-31b-it' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.81,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.5-flash",
+      "total_questions": 10,
+      "json_valid_count": 0,
+      "json_valid_rate_pct": 0.0,
+      "schema_valid_count": 0,
+      "schema_valid_rate_pct": 0.0,
+      "error_count": 10,
+      "avg_latency_ms": null,
+      "min_latency_ms": null,
+      "max_latency_ms": null,
+      "avg_total_tokens": null,
+      "details": [
+        {
+          "id": "T01",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 3878.67,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T02",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.43,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.39,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.13,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.27,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.73,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.54,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.67,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.81,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.5-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.38,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.6-flash",
+      "total_questions": 10,
+      "json_valid_count": 0,
+      "json_valid_rate_pct": 0.0,
+      "schema_valid_count": 0,
+      "schema_valid_rate_pct": 0.0,
+      "error_count": 10,
+      "avg_latency_ms": null,
+      "min_latency_ms": null,
+      "max_latency_ms": null,
+      "avg_total_tokens": null,
+      "details": [
+        {
+          "id": "T01",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.85,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T02",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.42,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.1,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.99,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.41,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.32,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.94,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.15,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.7,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.6-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.28,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.7-flash",
+      "total_questions": 10,
+      "json_valid_count": 0,
+      "json_valid_rate_pct": 0.0,
+      "schema_valid_count": 0,
+      "schema_valid_rate_pct": 0.0,
+      "error_count": 10,
+      "avg_latency_ms": null,
+      "min_latency_ms": null,
+      "max_latency_ms": null,
+      "avg_total_tokens": null,
+      "details": [
+        {
+          "id": "T01",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.63,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T02",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.34,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.86,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.49,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.57,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.62,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.91,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.49,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.41,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.7-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1016.36,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "total_questions": 10,
+      "json_valid_count": 0,
+      "json_valid_rate_pct": 0.0,
+      "schema_valid_count": 0,
+      "schema_valid_rate_pct": 0.0,
+      "error_count": 10,
+      "avg_latency_ms": null,
+      "min_latency_ms": null,
+      "max_latency_ms": null,
+      "avg_total_tokens": null,
+      "details": [
+        {
+          "id": "T01",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 2405.3,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T02",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.56,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T03",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.13,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T04",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1012.98,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T05",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.76,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T06",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.01,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T07",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1015.35,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T08",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1014.23,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T09",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.34,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        },
+        {
+          "id": "T10",
+          "status": "error",
+          "error_code": "LLM_MODEL_UNAVAILABLE",
+          "error_message": "Mô hình LLM 'gemini-3.8-flash' hiện không khả dụng hoặc quá tải.",
+          "latency_ms": 1013.27,
+          "json_valid": false,
+          "schema_valid": false,
+          "validation_errors": [
+            "LLM_MODEL_UNAVAILABLE"
+          ],
+          "output": null
+        }
+      ]
+    }
+  ]
+}
