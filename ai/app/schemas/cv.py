@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.common import PipelineMeta
+from app.schemas.metadata import ApplicableLevelLiteral
 
 CvFileTypeLiteral = Literal["pdf", "docx"]
 
@@ -246,3 +247,95 @@ class CvParseResponseData(BaseModel):
     )
     extraction_stats: CvExtractionStats = Field(..., description="Thống kê đọc file và ẩn danh PII.")
     meta: PipelineMeta = Field(..., description="Metadata phiên bản model, pipeline và prompt.")
+
+
+class ProjectProbeHint(BaseModel):
+    """Gợi ý khía cạnh cần kiểm chứng/đào sâu từ một dự án thật trong CV (không sinh câu hỏi vào Question Bank)."""
+
+    project_name: str = Field(..., description="Tên dự án trích từ CV.")
+    role: str | None = Field(default=None, description="Vai trò của ứng viên trong dự án.")
+    technologies: list[str] = Field(default_factory=list, description="Công nghệ chuẩn hóa dùng trong dự án.")
+    probe_aspects: list[str] = Field(
+        default_factory=list,
+        description="Các khía cạnh kỹ thuật nên kiểm chứng khi phỏng vấn dựa trên mô tả dự án.",
+    )
+
+
+class CvPersonalizationRequest(BaseModel):
+    """Payload đầu vào cho `POST /api/v1/cv/personalization` (Nhóm D & E)."""
+
+    parsed_cv: RawParsedCvData = Field(..., description="Thông tin CV đã trích xuất từ `/api/v1/cv/parse`.")
+    normalized_skills: NormalizedCvSkills | None = Field(
+        default=None,
+        description="Kỹ năng chuẩn hóa (tùy chọn; nếu bỏ trống hệ thống tự chuẩn hóa từ `parsed_cv`).",
+    )
+    position_id: str = Field(
+        ...,
+        min_length=2,
+        max_length=128,
+        description="Mã vị trí công việc mục tiêu theo `taxonomy.v1.json` (VD: `BACKEND_DEVELOPER`).",
+    )
+    target_level: ApplicableLevelLiteral | None = Field(
+        default=None,
+        description="Cấp độ phỏng vấn mục tiêu (`INTERN`, `FRESHER`, `JUNIOR`, `MIDDLE`, `SENIOR`).",
+    )
+    jd_text: str | None = Field(
+        default=None,
+        max_length=6000,
+        description="Mô tả công việc JD tùy chọn dùng để trích xuất từ khóa trọng tâm và khoảng trống kỹ năng.",
+    )
+
+    @field_validator("position_id")
+    @classmethod
+    def normalize_position_id(cls, value: str) -> str:
+        """Chuẩn hóa mã vị trí công việc về dạng chữ in hoa gọn khoảng trắng."""
+        cleaned = value.strip().upper()
+        if not cleaned:
+            raise ValueError("`position_id` không được để trống.")
+        return cleaned
+
+    @field_validator("jd_text")
+    @classmethod
+    def normalize_jd_text(cls, value: str | None) -> str | None:
+        """Chuẩn hóa văn bản JD tùy chọn."""
+        return _clean_optional_str(value)
+
+
+class CvPersonalizationResponseData(BaseModel):
+    """Dữ liệu cá nhân hóa có cấu trúc khớp trực tiếp đầu vào `QuestionSelectionRequest`."""
+
+    position_id: str = Field(..., description="Mã vị trí mục tiêu.")
+    target_level: ApplicableLevelLiteral | None = Field(default=None, description="Cấp độ phỏng vấn mục tiêu.")
+    cv_skills: list[str] = Field(
+        default_factory=list,
+        description="Danh sách kỹ năng chuẩn hóa truyền trực tiếp sang `QuestionSelectionRequest.cv_skills`.",
+    )
+    cv_summary: str = Field(
+        ...,
+        description="Tóm tắt ngắn gọn hồ sơ CV truyền trực tiếp sang `QuestionSelectionRequest.cv_summary`.",
+    )
+    focus_keywords: list[str] = Field(
+        default_factory=list,
+        description="Từ khóa trọng tâm kết hợp từ CV & JD truyền sang `QuestionSelectionRequest.focus_keywords`.",
+    )
+    matched_topics: list[str] = Field(
+        default_factory=list,
+        description="Danh sách mã `topic_id` hợp lệ từ `taxonomy.v1.json` khớp vị trí & hồ sơ ứng viên.",
+    )
+    suggested_topic_distribution: dict[str, float] = Field(
+        default_factory=dict,
+        description="Đề xuất tỷ lệ phân bổ chủ đề (tổng = 1.0) truyền sang `QuestionSelectionRequest.topic_distribution`.",
+    )
+    skill_gaps: list[str] = Field(
+        default_factory=list,
+        description="Các chủ đề/kỹ năng cốt lõi của vị trí hoặc JD chưa thấy thể hiện rõ trong CV.",
+    )
+    topics_to_verify: list[str] = Field(
+        default_factory=list,
+        description="Các chủ đề cần kiểm chứng sâu (VD: kỹ năng chỉ liệt kê explicit nhưng chưa thấy trong dự án).",
+    )
+    project_probe_hints: list[ProjectProbeHint] = Field(
+        default_factory=list,
+        description="Gợi ý khía cạnh đào sâu dự án từ CV (chỉ là dữ liệu định hướng, không sinh câu hỏi mới).",
+    )
+    meta: PipelineMeta = Field(..., description="Metadata phiên bản pipeline & taxonomy.")
