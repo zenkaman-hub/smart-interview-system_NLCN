@@ -1,0 +1,483 @@
+{
+  "generated_at_utc": "2026-12-02T17:14:39.787895+00:00",
+  "dataset_size": 255,
+  "indexed_vectors": 255,
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "repetition_threshold": 0.91,
+  "random_trials_per_profile": 20,
+  "averages": {
+    "selector": {
+      "recall_at_k": 1.0,
+      "ndcg_at_k": 1.0,
+      "topic_coverage": 1.0,
+      "repetition_rate": 0.0,
+      "latency_ms": 173.18
+    },
+    "random_baseline": {
+      "recall_at_k": 0.6523,
+      "ndcg_at_k": 0.8021,
+      "topic_coverage": 0.8617,
+      "repetition_rate": 0.009
+    }
+  },
+  "profiles": [
+    {
+      "profile_id": "P1_JAVA_BACKEND_INTERN",
+      "title": "Java Backend Intern",
+      "position_id": "BACKEND_DEVELOPER",
+      "target_level": "INTERN",
+      "target_count": 5,
+      "history_count": 0,
+      "eligible_candidates": 75,
+      "selected_count": 5,
+      "selector": {
+        "recall_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "latency_ms": 596.38
+      },
+      "random_baseline": {
+        "recall_at_k": 0.19,
+        "ndcg_at_k": 0.5207,
+        "topic_coverage": 0.7667,
+        "repetition_rate": 0.02
+      },
+      "warnings": [],
+      "difficulty_distribution": {
+        "EASY": 5,
+        "MEDIUM": 0,
+        "HARD": 0
+      },
+      "selected_questions": [
+        {
+          "order": 1,
+          "question_id": "GEN_DB_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "DATABASE_FUNDAMENTALS",
+            "SQL"
+          ],
+          "final_score": 0.8246,
+          "question_text": "Khóa chính (Primary Key) và khóa ngoại (Foreign Key) trong cơ sở dữ liệu quan hệ khác nhau như thế nào?"
+        },
+        {
+          "order": 2,
+          "question_id": "JAVA_SPR_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "JAVA",
+            "BACKEND"
+          ],
+          "final_score": 0.9286,
+          "question_text": "Trong Spring Boot, phân biệt các annotation @Component, @Service, @Repository và @Controller/@RestController. Vòng đời và phạm vi (scope) mặc định của một Spring Bean là gì?"
+        },
+        {
+          "order": 3,
+          "question_id": "AUTH_SEC_002",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "WEB_SECURITY",
+            "SECURE_CODING",
+            "SQL"
+          ],
+          "final_score": 0.7895,
+          "question_text": "SQL Injection xảy ra như thế nào? Vì sao Prepared Statement (Parameterized Query) có thể ngăn chặn triệt để kiểu tấn công này?"
+        },
+        {
+          "order": 4,
+          "question_id": "GEN_DSA_003",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "DATA_STRUCTURES_ALGORITHMS",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.8266,
+          "question_text": "Cho một mảng số nguyên chưa sắp xếp và một số mục tiêu K, hãy nêu cách tìm hai phần tử có tổng bằng K tối ưu nhất."
+        },
+        {
+          "order": 5,
+          "question_id": "CLD_SCL_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "CLOUD",
+            "SYSTEM_DESIGN",
+            "BACKEND"
+          ],
+          "final_score": 0.7931,
+          "question_text": "Phân biệt Scale Up (Vertical Scaling) và Scale Out (Horizontal Scaling) kèm Auto Scaling. Ứng dụng backend cần đáp ứng điều kiện gì để Scale Out hiệu quả?"
+        }
+      ]
+    },
+    {
+      "profile_id": "P2_BACKEND_JUNIOR_CV_HISTORY",
+      "title": "Backend Junior (có CV + History)",
+      "position_id": "BACKEND_DEVELOPER",
+      "target_level": "JUNIOR",
+      "target_count": 6,
+      "history_count": 3,
+      "eligible_candidates": 51,
+      "selected_count": 6,
+      "selector": {
+        "recall_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "latency_ms": 148.44
+      },
+      "random_baseline": {
+        "recall_at_k": 0.7917,
+        "ndcg_at_k": 0.8874,
+        "topic_coverage": 0.8,
+        "repetition_rate": 0.025
+      },
+      "warnings": [],
+      "difficulty_distribution": {
+        "EASY": 0,
+        "MEDIUM": 6,
+        "HARD": 0
+      },
+      "selected_questions": [
+        {
+          "order": 1,
+          "question_id": "DB_NOSQL_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "DATABASE_FUNDAMENTALS",
+            "SYSTEM_DESIGN"
+          ],
+          "final_score": 0.7751,
+          "question_text": "Phân biệt 4 nhóm cơ sở dữ liệu NoSQL phổ biến (Key-Value, Document, Wide-Column, Graph) và nêu ví dụ bài toán phù hợp cho mỗi nhóm."
+        },
+        {
+          "order": 2,
+          "question_id": "SQL_PRB_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "SQL",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.6476,
+          "question_text": "Cho bảng employees(id, name, department_id, salary). Hãy nêu cách viết truy vấn tìm nhân viên có mức lương cao thứ hai trong mỗi phòng ban (kể cả trường hợp có người đồng hạng)."
+        },
+        {
+          "order": 3,
+          "question_id": "AI_RAG_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "NLP",
+            "DEEP_LEARNING",
+            "SYSTEM_DESIGN"
+          ],
+          "final_score": 0.6475,
+          "question_text": "Kiến trúc RAG (Retrieval-Augmented Generation) hoạt động như thế nào? Nó giải quyết những hạn chế nào của LLM thuần và các nguyên nhân phổ biến khiến hệ thống RAG trả lời sai?"
+        },
+        {
+          "order": 4,
+          "question_id": "DB_EXP_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "SQL",
+            "DATABASE_FUNDAMENTALS"
+          ],
+          "final_score": 0.6644,
+          "question_text": "Trong quá trình làm việc hoặc học tập, hãy kể về một câu truy vấn SQL hoặc cấu trúc bảng bạn từng tối ưu từ chậm thành nhanh. Bạn đã đo đạc và chứng minh cải thiện ra sao?"
+        },
+        {
+          "order": 5,
+          "question_id": "PY_SCN_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "PYTHON",
+            "REST_API",
+            "SYSTEM_DESIGN",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.6966,
+          "question_text": "Một dịch vụ Python FastAPI nhận audio dài 3 phút để chạy Speech-to-Text và chấm điểm bằng LLM, tổng thời gian xử lý khoảng 20–40 giây. Nếu để client chờ đồng bộ trên một HTTP POST duy nhất thì gặp rủi ro gì và bạn thiết kế lại API như thế nào?"
+        },
+        {
+          "order": 6,
+          "question_id": "API_FILE_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "REST_API",
+            "SYSTEM_DESIGN",
+            "CLOUD"
+          ],
+          "final_score": 0.6385,
+          "question_text": "Để người dùng tải lên tệp dung lượng lớn (ví dụ video hoặc audio hàng trăm MB) mà không làm nghẽn server ứng dụng, bạn thiết kế luồng upload như thế nào?"
+        }
+      ]
+    },
+    {
+      "profile_id": "P3_FRONTEND_FRESHER",
+      "title": "Frontend Fresher",
+      "position_id": "FRONTEND_DEVELOPER",
+      "target_level": "FRESHER",
+      "target_count": 5,
+      "history_count": 0,
+      "eligible_candidates": 11,
+      "selected_count": 5,
+      "selector": {
+        "recall_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "latency_ms": 41.69
+      },
+      "random_baseline": {
+        "recall_at_k": 0.67,
+        "ndcg_at_k": 0.8105,
+        "topic_coverage": 0.9417,
+        "repetition_rate": 0.0
+      },
+      "warnings": [],
+      "difficulty_distribution": {
+        "EASY": 3,
+        "MEDIUM": 2,
+        "HARD": 0
+      },
+      "selected_questions": [
+        {
+          "order": 1,
+          "question_id": "OOP_GEN_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "OOP",
+            "PROGRAMMING_FUNDAMENTALS",
+            "JAVA",
+            "JAVASCRIPT"
+          ],
+          "final_score": 0.8066,
+          "question_text": "Generics (kiểu dữ liệu tổng quát) trong các ngôn ngữ kiểu tĩnh (như Java/TypeScript) giải quyết vấn đề gì?"
+        },
+        {
+          "order": 2,
+          "question_id": "FE_OPT_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "FRONTEND",
+            "JAVASCRIPT",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.7884,
+          "question_text": "Phân biệt kỹ thuật Debounce và Throttle trong xử lý sự kiện giao diện. Nêu ví dụ áp dụng cụ thể cho từng kỹ thuật."
+        },
+        {
+          "order": 3,
+          "question_id": "FE_STR_001",
+          "difficulty": "EASY",
+          "topic_ids": [
+            "FRONTEND",
+            "WEB",
+            "AUTHENTICATION"
+          ],
+          "final_score": 0.7668,
+          "question_text": "So sánh LocalStorage, SessionStorage và Cookie trên trình duyệt về dung lượng, vòng đời và mức độ an toàn khi lưu thông tin xác thực."
+        },
+        {
+          "order": 4,
+          "question_id": "AUTH_SEC_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "WEB_SECURITY",
+            "SECURE_CODING",
+            "WEB"
+          ],
+          "final_score": 0.783,
+          "question_text": "Phân biệt hai lỗ hổng web phổ biến là XSS (Cross-Site Scripting) và CSRF (Cross-Site Request Forgery), đồng thời nêu cách phòng chống cho từng loại."
+        },
+        {
+          "order": 5,
+          "question_id": "FE_REN_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "FRONTEND",
+            "WEB"
+          ],
+          "final_score": 0.9124,
+          "question_text": "So sánh CSR (Client-Side Rendering), SSR (Server-Side Rendering) và SSG (Static Site Generation) trong phát triển web hiện đại. Khi nào chọn từng chiến lược?"
+        }
+      ]
+    },
+    {
+      "profile_id": "P4_DEVOPS_JUNIOR_HISTORY",
+      "title": "DevOps Engineer Junior (có History)",
+      "position_id": "DEVOPS_ENGINEER",
+      "target_level": "JUNIOR",
+      "target_count": 5,
+      "history_count": 2,
+      "eligible_candidates": 17,
+      "selected_count": 5,
+      "selector": {
+        "recall_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "latency_ms": 40.94
+      },
+      "random_baseline": {
+        "recall_at_k": 0.8,
+        "ndcg_at_k": 0.8889,
+        "topic_coverage": 0.9083,
+        "repetition_rate": 0.0
+      },
+      "warnings": [],
+      "difficulty_distribution": {
+        "EASY": 0,
+        "MEDIUM": 5,
+        "HARD": 0
+      },
+      "selected_questions": [
+        {
+          "order": 1,
+          "question_id": "DEVOPS_IAC_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "INFRASTRUCTURE_AS_CODE",
+            "CLOUD"
+          ],
+          "final_score": 0.7769,
+          "question_text": "Infrastructure as Code (IaC — như Terraform) mang lại lợi ích gì so với cấu hình hạ tầng thủ công qua giao diện web? Giải thích vai trò của tệp State trong Terraform."
+        },
+        {
+          "order": 2,
+          "question_id": "CLD_NET_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "CLOUD",
+            "COMPUTER_NETWORKS"
+          ],
+          "final_score": 0.6557,
+          "question_text": "Trong mạng VPC trên Cloud, Public Subnet và Private Subnet khác nhau ở điểm nào? Thành phần nào đặt ở Public Subnet và thành phần nào bắt buộc đặt ở Private Subnet?"
+        },
+        {
+          "order": 3,
+          "question_id": "DEVOPS_EXP_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "CICD",
+            "DOCKER",
+            "CLOUD"
+          ],
+          "final_score": 0.6815,
+          "question_text": "Hãy kể về một hệ thống hoặc pipeline CI/CD mà bạn từng thiết lập hoặc cải tiến từ đầu đến cuối. Bạn đã gặp trở ngại gì và kết quả cải thiện ra sao?"
+        },
+        {
+          "order": 4,
+          "question_id": "DEVOPS_PRB_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "CICD",
+            "DOCKER",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.6262,
+          "question_text": "Pipeline CI của nhóm đang mất 25 phút cho mỗi Pull Request khiến lập trình viên phải chờ rất lâu. Bạn sẽ phân tích và tối ưu thời gian chạy CI theo những hướng nào?"
+        },
+        {
+          "order": 5,
+          "question_id": "DEVOPS_SCN_002",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "MONITORING",
+            "CICD",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.6658,
+          "question_text": "Sau một đợt phát hành mới vào chiều thứ Sáu, tỷ lệ lỗi HTTP 5xx của hệ thống tăng vọt từ 0.1% lên 15%. Với vai trò SRE/DevOps trực sự cố, bạn xử lý theo quy trình nào từ lúc nhận cảnh báo đến sau khi khắc phục?"
+        }
+      ]
+    },
+    {
+      "profile_id": "P5_ML_ENGINEER_MIDDLE",
+      "title": "ML Engineer Middle",
+      "position_id": "ML_ENGINEER",
+      "target_level": "MIDDLE",
+      "target_count": 5,
+      "history_count": 0,
+      "eligible_candidates": 19,
+      "selected_count": 5,
+      "selector": {
+        "recall_at_k": 1.0,
+        "ndcg_at_k": 1.0,
+        "topic_coverage": 1.0,
+        "repetition_rate": 0.0,
+        "latency_ms": 38.44
+      },
+      "random_baseline": {
+        "recall_at_k": 0.81,
+        "ndcg_at_k": 0.9029,
+        "topic_coverage": 0.8917,
+        "repetition_rate": 0.0
+      },
+      "warnings": [],
+      "difficulty_distribution": {
+        "EASY": 0,
+        "MEDIUM": 2,
+        "HARD": 3
+      },
+      "selected_questions": [
+        {
+          "order": 1,
+          "question_id": "ML_DL_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "DEEP_LEARNING",
+            "NLP"
+          ],
+          "final_score": 0.8255,
+          "question_text": "Kiến trúc Transformer và cơ chế Self-Attention khắc phục được hạn chế cốt lõi nào của mạng RNN/LSTM khi xử lý chuỗi văn bản dài?"
+        },
+        {
+          "order": 2,
+          "question_id": "ML_EXP_001",
+          "difficulty": "MEDIUM",
+          "topic_ids": [
+            "MACHINE_LEARNING",
+            "MODEL_EVALUATION"
+          ],
+          "final_score": 0.7969,
+          "question_text": "Hãy kể về một dự án Machine Learning hoặc AI mà bạn từng xây dựng: bài toán nghiệp vụ, dữ liệu đầu vào, mô hình baseline ban đầu và bạn đã cải thiện kết quả từng bước ra sao?"
+        },
+        {
+          "order": 3,
+          "question_id": "AI_DEEP_001",
+          "difficulty": "HARD",
+          "topic_ids": [
+            "NLP",
+            "MLOPS",
+            "MACHINE_LEARNING"
+          ],
+          "final_score": 0.8332,
+          "question_text": "Khi giải một bài toán NLP/AI mới trong doanh nghiệp, tiêu chí nào giúp bạn quyết định chọn: dùng LLM qua API (Prompting/RAG), dùng mô hình Pretrained chuyên biệt (như PhoBERT/Whisper), hay Fine-tune mô hình riêng?"
+        },
+        {
+          "order": 4,
+          "question_id": "AI_SCN_001",
+          "difficulty": "HARD",
+          "topic_ids": [
+            "NLP",
+            "MODEL_EVALUATION",
+            "PROBLEM_SOLVING"
+          ],
+          "final_score": 0.8164,
+          "question_text": "Một pipeline Speech-to-Text tiếng Việt hoạt động tốt trên tập đọc mẫu phòng thu (WER 8%), nhưng khi chạy trên audio phỏng vấn thật có tiếng ồn nền, giọng nhiều vùng miền và nhiều thuật ngữ tiếng Anh IT thì WER tăng lên 28%. Bạn đề xuất hướng phân tích và cải thiện như thế nào?"
+        },
+        {
+          "order": 5,
+          "question_id": "AI_SYS_001",
+          "difficulty": "HARD",
+          "topic_ids": [
+            "MACHINE_LEARNING",
+            "NLP",
+            "SYSTEM_DESIGN"
+          ],
+          "final_score": 0.9304,
+          "question_text": "Hãy thiết kế kiến trúc tổng thể cho một hệ thống gợi ý và chọn bộ câu hỏi phỏng vấn tự động (Question Selector) vừa phù hợp kỹ năng CV, vừa đa dạng chủ đề và tránh lặp lại câu hỏi người dùng đã gặp gần đây."
+        }
+      ]
+    }
+  ]
+}

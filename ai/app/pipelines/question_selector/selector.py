@@ -47,6 +47,16 @@ DIFFICULTY_SORT_RANK: dict[DifficultyLiteral, int] = {
     "HARD": 2,
 }
 
+# Thứ tự cấp độ nhận thức Bloom tăng dần (nền tảng trước, thiết kế/đánh giá sau khi cùng độ khó).
+COGNITIVE_SORT_RANK: dict[str, int] = {
+    "REMEMBER": 0,
+    "UNDERSTAND": 1,
+    "APPLY": 2,
+    "ANALYZE": 3,
+    "EVALUATE": 4,
+    "CREATE": 5,
+}
+
 
 @dataclass(frozen=True)
 class _SelectedRecord:
@@ -358,7 +368,7 @@ def sort_selected_records(
     records: list[_SelectedRecord],
     sort_order: str,
 ) -> list[_SelectedRecord]:
-    """Sắp xếp danh sách câu hỏi đã chọn theo độ khó tăng dần (`EASY -> MEDIUM -> HARD`) hoặc điểm giảm dần."""
+    """Sắp xếp danh sách câu hỏi đã chọn theo độ khó -> cấp độ nhận thức tăng dần hoặc điểm giảm dần."""
     if sort_order == "SCORE_DESC":
         return sorted(
             records,
@@ -368,6 +378,7 @@ def sort_selected_records(
         records,
         key=lambda rec: (
             DIFFICULTY_SORT_RANK[rec.candidate.difficulty],
+            COGNITIVE_SORT_RANK.get(rec.candidate.cognitive_level or "", 99),
             -rec.final_score,
             rec.candidate.question_id,
         ),

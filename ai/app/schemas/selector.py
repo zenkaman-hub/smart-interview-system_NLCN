@@ -255,10 +255,10 @@ class QuestionSelectionRequest(BaseModel):
         description="Thứ tự sắp xếp câu hỏi đầu ra (`DIFFICULTY_ASC`: EASY -> MEDIUM -> HARD, hoặc `SCORE_DESC`).",
     )
     repetition_similarity_threshold: float = Field(
-        default=0.85,
+        default=0.91,
         ge=0.5,
         le=0.99,
-        description="Ngưỡng cosine similarity để phát cảnh báo nguy cơ lặp nội dung.",
+        description="Ngưỡng cosine similarity phát cảnh báo nguy cơ lặp nội dung (hiệu chỉnh cho E5 passage:passage).",
     )
 
     @field_validator("position_id")
