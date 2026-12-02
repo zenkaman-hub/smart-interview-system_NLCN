@@ -99,9 +99,10 @@ Hiện có **4 điểm cần đồng bộ giữa `database/init.sql` và đặc 
 
 | Method | Endpoint | Mục đích | Trạng thái |
 |---|---|---|---|
-| `POST` | `/api/v1/cv/parse` | Phân tích CV PDF | `DRAFT` |
+| `POST` | `/api/v1/cv/parse` | Phân tích CV (PDF/DOCX) thành profile có cấu trúc | `DRAFT` |
+| `POST` | `/api/v1/cv/personalization` | Tạo dữ liệu cá nhân hóa có cấu trúc (`cv_skills`, `focus_keywords`, `suggested_topics`, `skill_gaps`) từ CV + JD + vị trí cho Question Selector | `DRAFT` |
 | `POST` | `/api/v1/questions/score-candidates` | Tính điểm xếp hạng candidate questions | `DRAFT` |
-| `POST` | `/api/v1/questions/personalize` | Sinh 1–2 câu cá nhân hóa từ CV | `DRAFT` |
+| `POST` | `/api/v1/questions/personalize` | *(Mở rộng tùy chọn sau)* Sinh 1–2 câu hỏi snapshot từ dự án trong CV | `DRAFT` |
 | `POST` | `/api/v1/speech/transcribe` | Speech-to-Text (PhoWhisper) | `DRAFT` |
 | `POST` | `/api/v1/audio/analyze` | Trích xuất đặc trưng âm thanh (Librosa) | `DRAFT` |
 | `POST` | `/api/v1/answers/evaluate` | Chấm điểm transcript theo rubric | `DRAFT` |

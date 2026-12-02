@@ -47,20 +47,50 @@
   - `ai/app/schemas/metadata.py`, `ai/app/services/metadata_service.py`, `ai/app/api/v1/endpoints/metadata.py` (`POST /api/v1/questions/suggest-metadata`).
   - Đọc chỉ đọc `taxonomy.v1.json` (không nhét 58 topics/27 positions vào prompt), hỗ trợ cả mã chuẩn lẫn chuỗi tự do (`DEC-008`), prompt **Tĩnh trước – Động sau** (`temperature = 0`), validate đủ 8 trường bằng Pydantic + tối đa 1 lần gọi sửa định dạng JSON.
 - **Unit tests:** `test_llm_client.py` (7 test) + `test_metadata_suggestion.py` (4 test).
-- **Tổng trạng thái kiểm thử hiện tại:** **53/53 unit & integration tests PASS (100%)**.
+
+### Tuần 4 — Question Selector v1 (`DONE` — T4.1–T4.15)
+- **Core Pipeline & API:** `ai/app/pipelines/question_selector/{filters.py, scoring.py, selector.py}`, `ai/app/services/selector_service.py`, `ai/app/schemas/selector.py`, `ai/app/api/v1/endpoints/selector.py` (`POST /api/v1/questions/score-candidates`).
+- **Logic chuẩn (`0 token LLM`):** Hard Filter (`APPROVED` theo `DEC-005` + loại trùng `history`), chấm 4 thành phần (`0.35*Relevance + 0.25*Novelty + 0.20*Diversity + 0.20*DifficultyFit`), Sequential Greedy/MMR theo `topic_distribution`, sắp xếp `difficulty` (`EASY -> MEDIUM -> HARD`) → `cognitive_level` (`REMEMBER -> CREATE`), phát đủ 4 nhóm `warnings`.
+- **Tests & Benchmark:** `test_question_selector.py` (9 test) + `test_selector_endpoints.py` (4 test) → **tổng 66/66 unit & integration tests PASS (100%) trong `~0.49s`**. Benchmark 5 hồ sơ giả lập trên 255 câu tại `ai/experiments/selector_benchmark/` (`~38–41 ms` sau warmup, `Topic Coverage = 1.0`, `Repetition Rate = 0.0`).
 
 ---
 
-## 2. Các bước kế tiếp (Tuần 4+)
-- **Tuần 4 — CV Parser & Question Selector Scoring:**
-  - `POST /api/v1/cv/parse` (PyMuPDF/pypdf + LLM trích xuất kỹ năng/dự án/kinh nghiệm từ CV PDF).
-  - `POST /api/v1/questions/score-candidates` (tính điểm xếp hạng candidate questions dựa trên embedding similarity + độ đa dạng).
-  - `POST /api/v1/questions/personalize` (sinh 1–2 câu hỏi cá nhân hóa từ CV).
-- **Tuần 5–6 — Speech & Audio Analysis:**
-  - `POST /api/v1/speech/transcribe` (PhoWhisper) và `POST /api/v1/audio/analyze` (Librosa — chỉ đo chỉ số trình bày theo `DEC-003`).
-- **Tuần 7–8 — Answer Evaluation (3 khối theo `DEC-007`) & Report Insights:**
-  - `POST /api/v1/answers/evaluate` và `POST /api/v1/reports/insights`.
-- **Tích hợp Spring Boot ↔ FastAPI:** Đồng bộ các endpoint Tuần 3 (`/health`, `/api/v1/embeddings`, `/api/v1/embeddings/index/sync`, `/api/v1/questions/duplicates`, `/api/v1/questions/suggest-metadata`) với Core Backend.
+## 2. Nhiệm vụ bàn giao tiếp theo — Tuần 5: CV Parsing & Personalization Data
+
+> **Vai trò gợi ý:** AI Agent D — CV & Evaluation (và AI Agent E cho API/Integration)  
+> **Định hướng đã chốt:** Tuần 5 tập trung **100% vào tạo dữ liệu cá nhân hóa có cấu trúc** (`POST /api/v1/cv/parse` & `POST /api/v1/cv/personalization`) để nuôi **Question Selector** chọn câu từ Question Bank `APPROVED`; **không** để LLM tự sinh câu hỏi mới hay ghi vào Question Bank trong Tuần 5.
+
+### 2.1. Chia 2 Chặng triển khai
+
+#### Chặng 1 — CV Extraction, Parsing & Normalization (Nhóm A, B, C + Unit Test)
+1. **Nhóm A — CV Upload & Text Extraction (`ai/app/pipelines/cv_parser/extractor.py`):**
+   - Hỗ trợ đọc **PDF** (`pypdf` / `PyMuPDF`) và **DOCX** (`python-docx`); validate định dạng, dung lượng tối đa (VD 5–10 MB), file hỏng.
+   - **Phát hiện PDF scan / ảnh:** nếu trích ra rỗng hoặc < 50 ký tự có nghĩa → ném `AppException(422, error_code="CV_SCANNED_OR_UNREADABLE")` báo cần file text-based/OCR, không đẩy chuỗi rỗng lên LLM.
+   - Chuẩn hóa Unicode NFC, gọn khoảng trắng; **trích xuất email/SĐT bằng Regex cục bộ và mask PII trước khi gửi text CV lên FreeLLMAPI**.
+2. **Nhóm B — CV Information Extraction (`ai/app/pipelines/cv_parser/parser.py`, `ai/app/schemas/cv.py`):**
+   - Gọi LLM qua `LLMClient` Adapter (`temperature = 0`, `max_tokens` hợp lý, prompt **Tĩnh trước – Động sau**, bọc nội dung CV trong `<cv_content>...</cv_content>` chống prompt injection).
+   - Trích xuất theo Pydantic Schema: `contact`, `education`, `skills`, `programming_languages_and_tech`, `work_experience`, `projects` (tên, vai trò, công nghệ, công việc, thành tựu), `total_experience_months` (nullable).
+   - **Không suy diễn thông tin ngoài CV**; phân biệt rõ thông tin trích xuất vs không xác định (`null`); tối đa 1 lần repair nếu JSON sai định dạng.
+3. **Nhóm C — Normalization & Skill Mapping (`ai/app/pipelines/cv_parser/normalizer.py`):**
+   - Chuẩn hóa tên kỹ năng/công nghệ (VD `ReactJS` → `React`, `SpringBoot` → `Spring Boot`, `Postgres` → `PostgreSQL`), gom nhóm theo lĩnh vực (`Backend`, `Frontend`, `Database`, `DevOps`, `AI/Data`...).
+   - Phân biệt rõ **kỹ năng nêu trực tiếp (`explicit_skills`)** và **kỹ năng trong ngữ cảnh dự án (`project_skills`)**; ánh xạ sang `topic_ids` trong `taxonomy.v1.json` (chỉ đọc).
+
+#### Chặng 2 — Personalization Data, API & Testing/Benchmark (Nhóm D, E, F)
+4. **Nhóm D — Personalization Data (`ai/app/pipelines/cv_parser/personalizer.py`, `ai/app/services/cv_service.py`):**
+   - Đầu vào: `parsed_cv` + `position_id` + `target_level` (tùy chọn) + `jd_text` (tùy chọn) + `taxonomy.v1.json` cục bộ (**không** truyền cả kho 255 câu hỏi).
+   - Trả dữ liệu cá nhân hóa có cấu trúc khớp đầu vào của `QuestionSelectionRequest`: `cv_skills`, `cv_summary`, `focus_keywords`, `matched_topics`, `suggested_topic_distribution`, `skill_gaps` / `topics_to_verify`, `project_probe_hints`.
+5. **Nhóm E — API Endpoints (`ai/app/api/v1/endpoints/cv.py`):**
+   - `POST /api/v1/cv/parse` (nhận `UploadFile` PDF/DOCX → `ApiResponse[CvParseResponseData]` kèm `PipelineMeta`).
+   - `POST /api/v1/cv/personalization` (nhận JSON `parsed_cv` + `position_id` + `jd_text` → `ApiResponse[CvPersonalizationResponseData]` kèm `PipelineMeta`).
+   - Gắn vào `api_v1_router` (kế thừa `verify_internal_api_key`).
+6. **Nhóm F — Tests & Benchmark:**
+   - Unit + Integration tests (`test_cv_parser.py`, `test_cv_endpoints.py` — mock `LLMClient`, test PDF/DOCX/PDF scan/file lỗi/PII masking/anti-hallucination).
+   - Bộ CV giả lập ẩn danh để đo độ trễ và tỷ lệ trích xuất đúng schema.
+
+### 2.2. Các bước kế tiếp sau Tuần 5
+- **Tuần 6 — Speech & Audio Analysis:** `POST /api/v1/speech/transcribe` (PhoWhisper-small) và `POST /api/v1/audio/analyze` (Librosa — theo `DEC-003`). *(Lưu ý GPU RTX 2050 4 GB VRAM: khi chạy chung với `e5-base`, cân nhắc để `e5-base` chạy CPU).*
+- **Tuần 7–8 — Answer Evaluation (`DEC-007`: 3 khối + `technical-v1` / `behavioral-v1` / `follow_up-v1`) & Report Insights:** `POST /api/v1/answers/evaluate` và `POST /api/v1/reports/insights`.
+- **Tích hợp Spring Boot ↔ FastAPI:** Đồng bộ toàn bộ endpoint `/api/v1/...` với Core Backend.
 
 ---
 
