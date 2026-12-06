@@ -1,0 +1,42 @@
+[
+  {
+    "embedding_device": "cuda",
+    "asr_device": "cuda",
+    "asr_use_fp16": true,
+    "gpu_name": "NVIDIA GeForce RTX 2050",
+    "total_vram_mb": 4095.5,
+    "rss_baseline_mb": 400.84,
+    "rss_after_both_mb": 2081.29,
+    "vram_after_emb_mb": 1068.85,
+    "vram_allocated_both_mb": 1562.13,
+    "vram_peak_allocated_mb": 1929.49,
+    "vram_peak_reserved_mb": 2026.0,
+    "vram_headroom_mb": 2069.5,
+    "emb_first_load_and_infer_ms": 14943.0,
+    "emb_warm_infer_3_texts_ms": 14.08,
+    "emb_concurrent_infer_3_texts_ms": 15.9,
+    "asr_first_load_and_infer_ms": 15669.88,
+    "asr_warm_infer_3s_audio_ms": 11640.36,
+    "status": "OK"
+  },
+  {
+    "embedding_device": "cpu",
+    "asr_device": "cuda",
+    "asr_use_fp16": true,
+    "gpu_name": "NVIDIA GeForce RTX 2050",
+    "total_vram_mb": 4095.5,
+    "rss_baseline_mb": 400.57,
+    "rss_after_both_mb": 3012.2,
+    "vram_after_emb_mb": 0.0,
+    "vram_allocated_both_mb": 486.68,
+    "vram_peak_allocated_mb": 855.02,
+    "vram_peak_reserved_mb": 954.0,
+    "vram_headroom_mb": 3141.5,
+    "emb_first_load_and_infer_ms": 11993.91,
+    "emb_warm_infer_3_texts_ms": 69.21,
+    "emb_concurrent_infer_3_texts_ms": 72.54,
+    "asr_first_load_and_infer_ms": 17934.87,
+    "asr_warm_infer_3s_audio_ms": 11817.12,
+    "status": "OK"
+  }
+]

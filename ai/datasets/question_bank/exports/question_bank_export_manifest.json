@@ -1,0 +1,59 @@
+{
+  "exported_at_utc": "2026-12-06T09:08:20.625014+00:00",
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "total_questions": 255,
+  "validation": {
+    "valid_records": 255,
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "files": {
+    "jsonl": {
+      "filename": "question_bank_255.jsonl",
+      "size_bytes": 524515,
+      "sha256": "ab7c64fae54dd45f9d7ed1bba7b5eef193b4e3c91aaf4154e89b60a348aaab8d"
+    },
+    "csv": {
+      "filename": "question_bank_255.csv",
+      "size_bytes": 443058,
+      "sha256": "a84b254bba4e9749cfeacfe837e5234e9f5ee5d623072bb4c4d13ca99c544582"
+    }
+  },
+  "distribution": {
+    "by_review_status": {
+      "PENDING_REVIEW": 255
+    },
+    "by_difficulty": {
+      "EASY": 79,
+      "HARD": 35,
+      "MEDIUM": 141
+    },
+    "by_question_type": {
+      "BEHAVIORAL": 7,
+      "DEEP_DIVE": 11,
+      "EXPERIENCE": 6,
+      "PROBLEM_SOLVING": 15,
+      "SCENARIO": 29,
+      "SYSTEM_DESIGN": 7,
+      "TECHNICAL": 180
+    },
+    "by_field": {
+      "CYBERSECURITY": 38,
+      "DATABASE": 35,
+      "DATA_AI": 47,
+      "DEVOPS_CLOUD": 39,
+      "GENERAL_IT": 68,
+      "IT_SUPPORT": 18,
+      "NETWORK_SYSTEM": 34,
+      "SOFTWARE_ENGINEERING": 163
+    },
+    "unique_positions_covered": 27,
+    "unique_topics_covered": 58
+  },
+  "spring_boot_import_notes": [
+    "Tất cả bản ghi giữ nguyên review_status gốc (PENDING_REVIEW) theo DEC-005.",
+    "Các cột mảng trong CSV (field_ids, position_ids, topic_ids, applicable_levels, core_concepts, expected_keywords, rubric_criteria, follow_up_questions) được mã hóa dạng JSON array.",
+    "Sau khi Reviewer duyệt APPROVED trong MySQL, Spring Boot gọi POST /api/v1/embeddings/index/sync để đồng bộ vector index."
+  ]
+}
