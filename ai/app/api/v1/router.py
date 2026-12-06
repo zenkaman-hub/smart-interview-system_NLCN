@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
+from app.api.v1.endpoints.audio import audio_router, speech_router
 from app.api.v1.endpoints.cv import router as cv_router
 from app.api.v1.endpoints.duplicate import router as duplicate_router
 from app.api.v1.endpoints.embeddings import router as embeddings_router
@@ -26,3 +27,5 @@ api_v1_router.include_router(duplicate_router)
 api_v1_router.include_router(metadata_router)
 api_v1_router.include_router(selector_router)
 api_v1_router.include_router(cv_router)
+api_v1_router.include_router(speech_router)
+api_v1_router.include_router(audio_router)
