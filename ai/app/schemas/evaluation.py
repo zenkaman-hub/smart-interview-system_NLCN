@@ -13,7 +13,7 @@ Chức năng chính:
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -123,6 +123,45 @@ class AudioMetricsInput(BaseModel):
         default_factory=list,
         description="Danh sách cảnh báo từ quá trình xử lý âm thanh/ASR.",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_audio_pipeline_payload(cls, data: Any) -> Any:
+        """Đồng bộ linh hoạt cả dạng phẳng lẫn cấu trúc trả về trực tiếp từ `/api/v1/audio/{analyze,process}`."""
+        if not isinstance(data, dict):
+            return data
+
+        normalized = dict(data)
+
+        # Ánh xạ speaking_rate_wpm (audio.py) -> wpm
+        if normalized.get("wpm") is None and normalized.get("speaking_rate_wpm") is not None:
+            normalized["wpm"] = normalized["speaking_rate_wpm"]
+
+        # Ánh xạ filler_words.{total_count, filler_ratio} -> filler_word_count, filler_word_ratio
+        filler_words = normalized.get("filler_words")
+        if isinstance(filler_words, dict):
+            if normalized.get("filler_word_count") is None and filler_words.get("total_count") is not None:
+                normalized["filler_word_count"] = filler_words["total_count"]
+            if normalized.get("filler_word_ratio") is None and filler_words.get("filler_ratio") is not None:
+                normalized["filler_word_ratio"] = filler_words["filler_ratio"]
+
+        # Ánh xạ pitch_features.{mean_hz, std_hz} -> pitch_mean_hz, pitch_std_hz
+        pitch_features = normalized.get("pitch_features")
+        if isinstance(pitch_features, dict):
+            if normalized.get("pitch_mean_hz") is None and pitch_features.get("mean_hz") is not None:
+                normalized["pitch_mean_hz"] = pitch_features["mean_hz"]
+            if normalized.get("pitch_std_hz") is None and pitch_features.get("std_hz") is not None:
+                normalized["pitch_std_hz"] = pitch_features["std_hz"]
+
+        # Ánh xạ energy_features.{mean_rms, std_rms} -> rms_mean, rms_std
+        energy_features = normalized.get("energy_features")
+        if isinstance(energy_features, dict):
+            if normalized.get("rms_mean") is None and energy_features.get("mean_rms") is not None:
+                normalized["rms_mean"] = energy_features["mean_rms"]
+            if normalized.get("rms_std") is None and energy_features.get("std_rms") is not None:
+                normalized["rms_std"] = energy_features["std_rms"]
+
+        return normalized
 
 
 class AnswerEvaluationRequest(BaseModel):

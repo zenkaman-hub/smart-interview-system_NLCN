@@ -13,6 +13,7 @@ from app.api.v1.endpoints.audio import audio_router, speech_router
 from app.api.v1.endpoints.cv import router as cv_router
 from app.api.v1.endpoints.duplicate import router as duplicate_router
 from app.api.v1.endpoints.embeddings import router as embeddings_router
+from app.api.v1.endpoints.evaluation import answers_router, reports_router
 from app.api.v1.endpoints.metadata import router as metadata_router
 from app.api.v1.endpoints.selector import router as selector_router
 from app.core.security import verify_internal_api_key
@@ -29,3 +30,5 @@ api_v1_router.include_router(selector_router)
 api_v1_router.include_router(cv_router)
 api_v1_router.include_router(speech_router)
 api_v1_router.include_router(audio_router)
+api_v1_router.include_router(answers_router)
+api_v1_router.include_router(reports_router)
