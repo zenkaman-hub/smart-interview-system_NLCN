@@ -60,6 +60,25 @@ class Settings(BaseSettings):
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     llm_max_tokens: int = Field(default=900, ge=64, le=8192)
 
+    # Cấu hình Audio Preprocessing, ASR (PhoWhisper) & Audio Analysis (Tuần 6)
+    audio_max_file_size_mb: int = Field(default=25, ge=1, le=200)
+    audio_max_duration_sec: float = Field(default=300.0, ge=1.0, le=3600.0)
+    audio_min_duration_sec: float = Field(default=0.1, ge=0.01, le=10.0)
+    audio_target_sample_rate: int = Field(default=16000, ge=8000, le=48000)
+    ffmpeg_binary: str = Field(default="")
+
+    asr_model: str = Field(default="vinai/PhoWhisper-small")
+    asr_device: str = Field(default="auto")
+    asr_use_fp16: bool = Field(default=True)
+    asr_language: str = Field(default="vi")
+    asr_chunk_length_s: int = Field(default=30, ge=5, le=60)
+
+    vad_top_db: float = Field(default=28.0, ge=5.0, le=80.0)
+    vad_min_speech_ms: int = Field(default=200, ge=20, le=5000)
+    vad_min_silence_ms: int = Field(default=300, ge=20, le=5000)
+    vad_long_pause_sec: float = Field(default=1.0, ge=0.2, le=10.0)
+    filler_words_custom: str = Field(default="")
+
     def get_cors_origins_list(self) -> list[str]:
         """Tách chuỗi CORS_ORIGINS thành danh sách origin sạch."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
@@ -74,6 +93,14 @@ class Settings(BaseSettings):
     def get_llm_fallback_models_list(self) -> list[str]:
         """Tách chuỗi `LLM_FALLBACK_MODELS` thành danh sách tên model dự phòng sạch."""
         return [m.strip() for m in self.llm_fallback_models.split(",") if m.strip()]
+
+    def get_audio_max_file_size_bytes(self) -> int:
+        """Quy đổi giới hạn dung lượng tệp audio tối đa từ MB sang byte."""
+        return self.audio_max_file_size_mb * 1024 * 1024
+
+    def get_custom_filler_words_list(self) -> list[str]:
+        """Tách chuỗi `FILLER_WORDS_CUSTOM` thành danh sách từ đệm bổ sung (chữ thường, đã làm sạch)."""
+        return [w.strip().lower() for w in self.filler_words_custom.split(",") if w.strip()]
 
 
 @lru_cache(maxsize=1)
