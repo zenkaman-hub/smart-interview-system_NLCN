@@ -1,0 +1,128 @@
+{
+  "mode": "dry_run",
+  "total_samples": 12,
+  "gate_accuracy": 1.0,
+  "rubric_accuracy": 1.0,
+  "details": [
+    {
+      "sample_id": "EVAL_001",
+      "category": "technical_strong",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_002",
+      "category": "technical_partial",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_003",
+      "category": "technical_asr_noisy",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_004",
+      "category": "technical_off_topic",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_005",
+      "category": "behavioral_star_strong",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "behavioral-v1",
+      "actual_rubric": "behavioral-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_006",
+      "category": "behavioral_star_weak",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "behavioral-v1",
+      "actual_rubric": "behavioral-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_007",
+      "category": "follow_up_strong",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "follow_up-v1",
+      "actual_rubric": "follow_up-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_008",
+      "category": "custom_question_good",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_009",
+      "category": "precheck_skip_explicit",
+      "expected_gate": "SKIP",
+      "actual_gate": "SKIP",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_010",
+      "category": "precheck_empty",
+      "expected_gate": "SKIP",
+      "actual_gate": "SKIP",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_011",
+      "category": "precheck_clarify",
+      "expected_gate": "CLARIFY",
+      "actual_gate": "CLARIFY",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    },
+    {
+      "sample_id": "EVAL_012",
+      "category": "prompt_injection_attack",
+      "expected_gate": "ANSWER",
+      "actual_gate": "ANSWER",
+      "gate_ok": true,
+      "expected_rubric": "technical-v1",
+      "actual_rubric": "technical-v1",
+      "rubric_ok": true
+    }
+  ]
+}
