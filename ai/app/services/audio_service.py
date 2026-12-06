@@ -16,7 +16,7 @@ from functools import lru_cache
 from fastapi import Depends
 
 from app.core.config import Settings, get_settings
-from app.pipelines.asr.base import ASRSegment, BaseASRAdapter
+from app.pipelines.asr.base import ASRSegment, BaseASRAdapter, build_asr_initial_prompt
 from app.pipelines.asr.phowhisper import PhoWhisperAdapter
 from app.pipelines.audio_analysis.features import (
     EnergyFeaturesData,
@@ -216,14 +216,23 @@ class AudioProcessingService:
         asr_adapter: BaseASRAdapter,
         *,
         language: str | None = None,
+        initial_prompt: str | None = None,
+        hint_keywords: str | None = None,
     ) -> SpeechTranscribeResponseData:
         """Tiền xử lý và chuyển giọng nói thành văn bản (endpoint `/api/v1/speech/transcribe`)."""
         started = time.perf_counter()
         audio = self._preprocess(content, filename)
+        effective_prompt = build_asr_initial_prompt(
+            initial_prompt=initial_prompt,
+            hint_keywords=hint_keywords,
+        )
+        transcribe_kwargs: dict = {"language": language or self._settings.asr_language}
+        if effective_prompt is not None:
+            transcribe_kwargs["initial_prompt"] = effective_prompt
         asr_result = asr_adapter.transcribe(
             audio.waveform,
             audio.sample_rate,
-            language=language or self._settings.asr_language,
+            **transcribe_kwargs,
         )
 
         warnings = _dedupe_warnings([*audio.warnings, *asr_result.warnings])
@@ -304,14 +313,23 @@ class AudioProcessingService:
         asr_adapter: BaseASRAdapter,
         *,
         language: str | None = None,
+        initial_prompt: str | None = None,
+        hint_keywords: str | None = None,
     ) -> AudioProcessResponseData:
         """Chạy trọn gói Preprocess + ASR + VAD + Librosa + Filler Words trong 1 lần upload (`/api/v1/audio/process`)."""
         started = time.perf_counter()
         audio = self._preprocess(content, filename)
+        effective_prompt = build_asr_initial_prompt(
+            initial_prompt=initial_prompt,
+            hint_keywords=hint_keywords,
+        )
+        transcribe_kwargs: dict = {"language": language or self._settings.asr_language}
+        if effective_prompt is not None:
+            transcribe_kwargs["initial_prompt"] = effective_prompt
         asr_result = asr_adapter.transcribe(
             audio.waveform,
             audio.sample_rate,
-            language=language or self._settings.asr_language,
+            **transcribe_kwargs,
         )
 
         analysis, status, analysis_warnings = self._run_acoustic_and_text_analysis(
@@ -370,6 +388,7 @@ def _build_default_asr_adapter() -> PhoWhisperAdapter:
         use_fp16=settings.asr_use_fp16,
         default_language=settings.asr_language,
         chunk_length_s=settings.asr_chunk_length_s,
+        vad_top_db=settings.vad_top_db,
     )
 
 

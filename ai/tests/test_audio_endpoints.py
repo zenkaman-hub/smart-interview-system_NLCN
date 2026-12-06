@@ -37,6 +37,7 @@ class _MockASRAdapter(BaseASRAdapter):
         """Khởi tạo adapter giả lập với chuỗi transcript mặc định."""
         self._transcript = transcript
         self.calls: int = 0
+        self.last_initial_prompt: str | None = None
 
     @property
     def model_name(self) -> str:
@@ -49,9 +50,11 @@ class _MockASRAdapter(BaseASRAdapter):
         sample_rate: int = 16000,
         *,
         language: str | None = None,
+        initial_prompt: str | None = None,
     ) -> ASRResult:
         """Trả transcript giả lập hoặc chuỗi rỗng nếu tín hiệu im lặng hoàn toàn."""
         self.calls += 1
+        self.last_initial_prompt = initial_prompt
         active_lang = language or "vi"
         if waveform.size == 0 or float(np.max(np.abs(waveform))) < 1e-6:
             return ASRResult(
@@ -234,6 +237,30 @@ class TestAudioEndpoints(unittest.TestCase):
             self.assertIsNone(sil_data["pitch_features"]["mean_hz"])
             self.assertIsNone(sil_data["speaking_rate_wpm"])
             self.assertTrue(len(sil_data["warnings"]) > 0)
+
+    def test_speech_transcribe_and_audio_process_forward_hint_keywords(self) -> None:
+        """Kiểm tra `hint_keywords` và `initial_prompt` được truyền xuống `BaseASRAdapter`."""
+        with TestClient(self.app) as client:
+            r1 = client.post(
+                "/api/v1/speech/transcribe",
+                headers=self.headers,
+                params={"hint_keywords": "Index, MySQL, SELECT, INSERT"},
+                files={"file": ("sample.wav", self.wav_bytes, "audio/wav")},
+            )
+            self.assertEqual(r1.status_code, 200)
+            self.assertEqual(self.mock_asr.last_initial_prompt, "Index, MySQL, SELECT, INSERT")
+
+            r2 = client.post(
+                "/api/v1/audio/process",
+                headers=self.headers,
+                params={
+                    "initial_prompt": "Phỏng vấn Backend",
+                    "hint_keywords": "Index, MySQL",
+                },
+                files={"file": ("sample.wav", self.wav_bytes, "audio/wav")},
+            )
+            self.assertEqual(r2.status_code, 200)
+            self.assertEqual(self.mock_asr.last_initial_prompt, "Phỏng vấn Backend. Index, MySQL")
 
     def test_openapi_exposes_three_speech_audio_endpoints(self) -> None:
         """Kiểm tra OpenAPI/Swagger đã công bố đầy đủ 3 endpoint chuẩn theo ARCHITECTURE_CONTRACTS.md."""

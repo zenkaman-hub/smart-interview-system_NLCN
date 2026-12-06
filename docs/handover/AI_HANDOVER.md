@@ -26,9 +26,9 @@
 - **Core Pipeline & API:** `ai/app/pipelines/cv_parser/{extractor,parser,normalizer,personalizer}.py`, `ai/app/services/cv_service.py`, `POST /api/v1/cv/parse` & `POST /api/v1/cv/personalization`.
 - Đọc PDF/DOCX 100% trong RAM, phát hiện PDF scan (`422 CV_SCANNED_OR_UNREADABLE`), mask email/SĐT trước khi gọi LLM, đầu ra cá nhân hóa khớp trực tiếp `QuestionSelectionRequest`.
 
-### Tuần 6 — Speech-to-Text (`PhoWhisper-small`) & Audio Analysis (`DONE`)
+### Tuần 6 — Speech-to-Text (`openai/whisper-medium`) & Audio Analysis (`DONE`)
 - **Core Pipeline & API:** `ai/app/pipelines/asr/`, `ai/app/pipelines/audio_analysis/{preprocessor,vad,features,filler_words}.py`, `ai/app/services/audio_service.py`.
-- 3 endpoint chuẩn: `POST /api/v1/speech/transcribe`, `POST /api/v1/audio/analyze`, `POST /api/v1/audio/process` (1 lần upload). Nhận diện định dạng bằng magic bytes (WebM/WAV/MP3/M4A), tự xóa thư mục tạm sau FFmpeg, tuân thủ `DEC-003` (không `personality_label`).
+- 3 endpoint chuẩn: `POST /api/v1/speech/transcribe`, `POST /api/v1/audio/analyze`, `POST /api/v1/audio/process` (1 lần upload). Nhận diện định dạng bằng magic bytes (WebM/WAV/MP3/M4A), cắt khoảng lặng bằng VAD chống hallucination, tự xóa thư mục tạm sau FFmpeg, tuân thủ `DEC-003` (không `personality_label`). Mặc định dùng `openai/whisper-medium` (`fp16=True`, VRAM peak `2366 MB`, khớp 4/4 thuật ngữ IT trên RTX 2050 4 GB khi đặt `EMBEDDING_DEVICE=cpu`; xem `ai/experiments/asr_benchmark/asr_it_terms_benchmark_report.md`).
 
 ### Tuần 7 — Answer Evaluation (`DEC-007`) & Report Insights (`DONE`)
 - **Core Pipeline:** `ai/app/pipelines/answer_evaluation/{precheck,rubrics,semantic_check,evaluator,aggregator}.py`, `ai/app/pipelines/report_insights/generator.py`, `ai/app/services/evaluation_service.py`, `ai/app/schemas/evaluation.py`.

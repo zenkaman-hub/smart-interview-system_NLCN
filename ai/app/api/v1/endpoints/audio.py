@@ -31,11 +31,12 @@ audio_router = APIRouter(prefix="/audio", tags=["Speech & Audio Analysis"])
 @speech_router.post(
     "/transcribe",
     response_model=ApiResponse[SpeechTranscribeResponseData],
-    summary="Chuyển giọng nói tiếng Việt thành văn bản (ASR — PhoWhisper)",
+    summary="Chuyển giọng nói tiếng Việt thành văn bản (ASR — Whisper)",
     description=(
         "Nhận tệp âm thanh (WebM/Opus, WAV, MP3, M4A), kiểm tra chữ ký tệp thực tế (không tin MIME), "
-        "chuẩn hóa về 16kHz mono, xóa tệp tạm sau xử lý và chạy ASR (`vinai/PhoWhisper-small`). "
-        "Giữ nguyên `transcript` gốc và trả kèm `segments`/timestamps nếu model hỗ trợ."
+        "chuẩn hóa về 16kHz mono, cắt khoảng lặng bằng VAD chống lặp, xóa tệp tạm sau xử lý và chạy ASR "
+        "(mặc định `openai/whisper-medium`, cấu hình qua `ASR_MODEL`). "
+        "Giữ nguyên `transcript` gốc và trả kèm `segments`/timestamps."
     ),
 )
 async def transcribe_speech(
@@ -45,6 +46,16 @@ async def transcribe_speech(
         default=None,
         max_length=16,
         description="Mã ngôn ngữ ASR tùy chọn (mặc định theo `ASR_LANGUAGE`, VD `vi`).",
+    ),
+    initial_prompt: str | None = Query(
+        default=None,
+        max_length=500,
+        description="Gợi ý ngữ cảnh/từ vựng tùy chọn cho Whisper (VD câu hỏi hoặc thuật ngữ IT tiếng Anh).",
+    ),
+    hint_keywords: str | None = Query(
+        default=None,
+        max_length=500,
+        description="Danh sách thuật ngữ IT phân tách bởi dấu phẩy (VD `Index, MySQL, SELECT, INSERT`).",
     ),
     asr_adapter: BaseASRAdapter = Depends(get_asr_adapter),
     audio_service: AudioProcessingService = Depends(get_audio_processing_service),
@@ -57,6 +68,8 @@ async def transcribe_speech(
         filename,
         asr_adapter,
         language=language,
+        initial_prompt=initial_prompt,
+        hint_keywords=hint_keywords,
     )
     correlation_id = getattr(request.state, "correlation_id", "-")
     return ApiResponse[SpeechTranscribeResponseData](
@@ -106,7 +119,7 @@ async def analyze_audio(
     response_model=ApiResponse[AudioProcessResponseData],
     summary="Pipeline gộp 1 lần upload: Preprocess + ASR + VAD + Librosa + Filler words",
     description=(
-        "Tiếp nhận tệp âm thanh 1 lần duy nhất, chuẩn hóa 16kHz mono, chạy ASR (`vinai/PhoWhisper-small`), "
+        "Tiếp nhận tệp âm thanh 1 lần duy nhất, chuẩn hóa 16kHz mono, chạy ASR (mặc định `openai/whisper-medium`), "
         "sau đó trích xuất đầy đủ đặc trưng âm thanh (VAD, F0, RMS, WPM) và thống kê từ đệm tiếng Việt "
         "mà không sửa đổi `transcript` gốc."
     ),
@@ -119,6 +132,16 @@ async def process_audio(
         max_length=16,
         description="Mã ngôn ngữ ASR tùy chọn (mặc định theo `ASR_LANGUAGE`, VD `vi`).",
     ),
+    initial_prompt: str | None = Query(
+        default=None,
+        max_length=500,
+        description="Gợi ý ngữ cảnh/từ vựng tùy chọn cho Whisper (VD câu hỏi hoặc thuật ngữ IT tiếng Anh).",
+    ),
+    hint_keywords: str | None = Query(
+        default=None,
+        max_length=500,
+        description="Danh sách thuật ngữ IT phân tách bởi dấu phẩy (VD `Index, MySQL, SELECT, INSERT`).",
+    ),
     asr_adapter: BaseASRAdapter = Depends(get_asr_adapter),
     audio_service: AudioProcessingService = Depends(get_audio_processing_service),
 ) -> ApiResponse[AudioProcessResponseData]:
@@ -130,6 +153,8 @@ async def process_audio(
         filename,
         asr_adapter,
         language=language,
+        initial_prompt=initial_prompt,
+        hint_keywords=hint_keywords,
     )
     correlation_id = getattr(request.state, "correlation_id", "-")
     return ApiResponse[AudioProcessResponseData](

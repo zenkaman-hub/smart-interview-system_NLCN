@@ -1,6 +1,6 @@
 # Smart Interview AI Service (FastAPI)
 
-Dịch vụ AI nội bộ (Python / FastAPI) cho hệ thống **Smart Interview System**, cung cấp các pipeline: Question Bank Embedding & Duplicate Detection, Metadata Suggestion, Question Selector, CV Parsing & Personalization, Speech-to-Text (`PhoWhisper-small`), Audio Analysis (Librosa + VAD + Filler words), Answer Evaluation (`DEC-007`, 3 khối tách biệt) và Report Insights.
+Dịch vụ AI nội bộ (Python / FastAPI) cho hệ thống **Smart Interview System**, cung cấp các pipeline: Question Bank Embedding & Duplicate Detection, Metadata Suggestion, Question Selector, CV Parsing & Personalization, Speech-to-Text (`openai/whisper-medium`, hỗ trợ `PhoWhisper-small`/`whisper-small`), Audio Analysis (Librosa + VAD + Filler words), Answer Evaluation (`DEC-007`, 3 khối tách biệt) và Report Insights.
 
 > **Ranh giới kiến trúc (`DEC-001`, `DEC-005`, `DEC-008`):**
 > - Spring Boot + MySQL (`smart_interview_db`) là **Source of Truth** duy nhất. AI Service **không** ghi trực tiếp MySQL và **không** xử lý Auth người dùng.
@@ -50,7 +50,7 @@ Mọi endpoint `/api/v1/*` đều yêu cầu header `X-Internal-Api-Key` (khi `I
 | `POST` | `/api/v1/questions/score-candidates` | Question Selector v1 (0 token LLM, chặn 100% câu chưa `APPROVED`, MMR + độ khó) |
 | `POST` | `/api/v1/cv/parse` | Phân tích CV (PDF/DOCX trong RAM, phát hiện PDF scan, mask email/SĐT trước LLM) |
 | `POST` | `/api/v1/cv/personalization` | Tạo dữ liệu cá nhân hóa có cấu trúc khớp đầu vào `QuestionSelectionRequest` |
-| `POST` | `/api/v1/speech/transcribe` | Speech-to-Text tiếng Việt (`vinai/PhoWhisper-small`), giữ nguyên transcript gốc |
+| `POST` | `/api/v1/speech/transcribe` | Speech-to-Text (`openai/whisper-medium` mặc định, chống lặp, hỗ trợ `hint_keywords`), giữ nguyên transcript gốc |
 | `POST` | `/api/v1/audio/analyze` | Trích xuất đặc trưng âm thanh khách quan (VAD, F0, RMS, WPM, từ đệm; `DEC-003`) |
 | `POST` | `/api/v1/audio/process` | Pipeline gộp 1 lần upload: Preprocess + ASR + VAD + Librosa + Filler words |
 | `POST` | `/api/v1/answers/evaluate` | Chấm điểm Hybrid `DEC-007` (3 khối tách biệt, chấp nhận `audio_metrics` trực tiếp từ `/audio/process`) |

@@ -24,8 +24,13 @@ import numpy as np
 import soundfile as sf
 
 from app.core.exceptions import AppException
-from app.pipelines.asr.base import ASRSegment
-from app.pipelines.asr.phowhisper import PhoWhisperAdapter, resolve_asr_device
+from app.pipelines.asr.base import ASRSegment, clean_hallucination_artifacts
+from app.pipelines.asr.phowhisper import (
+    PhoWhisperAdapter,
+    compute_max_new_tokens,
+    resolve_asr_device,
+    trim_waveform_for_asr,
+)
 from app.pipelines.audio_analysis.features import (
     compute_speaking_rate_wpm,
     extract_energy_features,
@@ -245,6 +250,58 @@ class TestASRAdapter(unittest.TestCase):
                 adapter.transcribe(speech, 16000)
         self.assertEqual(ctx.exception.error_code, "ASR_CUDA_OOM")
         self.assertEqual(ctx.exception.status_code, 503)
+
+    def test_hallucination_cleanup_and_segment_end_sec_fill_and_initial_prompt(self) -> None:
+        """Kiểm tra làm sạch chuỗi lặp rác trong `normalized_transcript`, vá `end_sec=None`, trim silence và truyền `initial_prompt`."""
+        cleaned, detected = clean_hallucination_artifacts(
+            "Index trong MySQL giúp SELECT nhanh hơn ....... the. the. the n."
+        )
+        self.assertTrue(detected)
+        self.assertEqual(cleaned, "Index trong MySQL giúp SELECT nhanh hơn")
+
+        # Kiểm tra trim_waveform_for_asr cắt khoảng lặng đầu/cuối
+        sr = 16000
+        silence_lead = np.zeros(int(sr * 1.0), dtype=np.float32)
+        t = np.linspace(0.0, 1.0, sr, endpoint=False, dtype=np.float32)
+        tone = (0.35 * np.sin(2.0 * np.pi * 220.0 * t)).astype(np.float32)
+        silence_tail = np.zeros(int(sr * 1.5), dtype=np.float32)
+        padded = np.concatenate([silence_lead, tone, silence_tail])
+        trimmed, start_sec, end_sec = trim_waveform_for_asr(padded, sr, pad_sec=0.2)
+        self.assertLess(len(trimmed), len(padded))
+        self.assertGreater(start_sec, 0.5)
+        self.assertLess(end_sec, 2.6)
+        self.assertEqual(compute_max_new_tokens(18.0), 216)
+
+        # Kiểm tra PhoWhisperAdapter giữ transcript gốc, làm sạch normalized_transcript, gắn warning và vá end_sec=None
+        adapter = PhoWhisperAdapter(model_name="vinai/PhoWhisper-small", device="cpu", use_fp16=False)
+        captured_kwargs: dict = {}
+
+        def _fake_pipe(audio_input, **kwargs):
+            captured_kwargs.update(kwargs)
+            return {
+                "text": "Index trong MySQL ....... the. the. the n.",
+                "chunks": [{"text": "Index trong MySQL", "timestamp": (0.0, None)}],
+            }
+
+        class _FakeProcessor:
+            def get_prompt_ids(self, text: str, return_tensors: str = "pt"):
+                return f"PROMPT_IDS:{text}"
+
+        adapter._processor = _FakeProcessor()
+        with patch.object(adapter, "_ensure_loaded", return_value=(_fake_pipe, "cpu", False)):
+            res = adapter.transcribe(padded, sr, language="vi", initial_prompt="Index, MySQL, SELECT, INSERT")
+
+        self.assertEqual(res.transcript, "Index trong MySQL ....... the. the. the n.")
+        self.assertEqual(res.normalized_transcript, "Index trong MySQL")
+        self.assertTrue(any("hallucination" in w.lower() or "lặp" in w.lower() for w in res.warnings))
+        self.assertEqual(len(res.segments), 1)
+        self.assertIsNotNone(res.segments[0].end_sec)
+        self.assertGreater(res.segments[0].end_sec or 0.0, res.segments[0].start_sec or 0.0)
+        self.assertTrue(captured_kwargs.get("return_timestamps"))
+        gen_kwargs = captured_kwargs.get("generate_kwargs", {})
+        self.assertEqual(gen_kwargs.get("no_repeat_ngram_size"), 3)
+        self.assertAlmostEqual(gen_kwargs.get("repetition_penalty"), 1.15)
+        self.assertEqual(gen_kwargs.get("prompt_ids"), "PROMPT_IDS:Index, MySQL, SELECT, INSERT")
 
 
 class TestVadFeaturesAndFillers(unittest.TestCase):

@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     audio_target_sample_rate: int = Field(default=16000, ge=8000, le=48000)
     ffmpeg_binary: str = Field(default="")
 
-    asr_model: str = Field(default="vinai/PhoWhisper-small")
+    asr_model: str = Field(default="openai/whisper-medium")
     asr_device: str = Field(default="auto")
     asr_use_fp16: bool = Field(default=True)
     asr_language: str = Field(default="vi")

@@ -1,0 +1,140 @@
+[
+  {
+    "model_name": "vinai/PhoWhisper-small",
+    "device": "cuda",
+    "fp16_used": true,
+    "audio_duration_sec": 18.112,
+    "first_load_and_infer_ms": 12097.75,
+    "vram_peak_allocated_mb": 790.31,
+    "vram_peak_reserved_mb": 856.0,
+    "without_prompt": {
+      "transcript": "email giống như là một lục sách giúp câu lệnh smith tìm nhanh hơn nhưng tạo nhiều quá sẽ làm chậm israel và tốn bộ nhớ.",
+      "normalized_transcript": "email giống như là một lục sách giúp câu lệnh smith tìm nhanh hơn nhưng tạo nhiều quá sẽ làm chậm israel và tốn bộ nhớ.",
+      "segments_count": 1,
+      "first_segment_start_sec": 0.17,
+      "first_segment_end_sec": 18.112,
+      "last_segment_end_sec": 18.112,
+      "warnings": [],
+      "term_hits": {
+        "Index": false,
+        "MySQL": false,
+        "SELECT": false,
+        "INSERT": false
+      },
+      "terms_matched": 0,
+      "terms_total": 4,
+      "warm_latency_ms": 1392.91
+    },
+    "with_prompt": {
+      "transcript": "theo em thì indyash trong maya vuông giống như là một lục sách giúp câu lệnh sir alex tìm nhanh hơn nhưng tạo nhiều quá sẽ làm chậm in sợt và tốn bộ nhớ.",
+      "normalized_transcript": "theo em thì indyash trong maya vuông giống như là một lục sách giúp câu lệnh sir alex tìm nhanh hơn nhưng tạo nhiều quá sẽ làm chậm in sợt và tốn bộ nhớ.",
+      "segments_count": 1,
+      "first_segment_start_sec": 0.15,
+      "first_segment_end_sec": 18.112,
+      "last_segment_end_sec": 18.112,
+      "warnings": [],
+      "term_hits": {
+        "Index": false,
+        "MySQL": false,
+        "SELECT": false,
+        "INSERT": false
+      },
+      "terms_matched": 0,
+      "terms_total": 4,
+      "warm_latency_ms": 2034.55
+    },
+    "status": "OK"
+  },
+  {
+    "model_name": "openai/whisper-small",
+    "device": "cuda",
+    "fp16_used": true,
+    "audio_duration_sec": 18.112,
+    "first_load_and_infer_ms": 38397.59,
+    "vram_peak_allocated_mb": 788.55,
+    "vram_peak_reserved_mb": 856.0,
+    "without_prompt": {
+      "transcript": "Theo em thì Indies trong MySQL giống như là một luật sách giúp câu lệnh SELECT tìm nhanh hơn. Nhưng tạo nhiều quá sẽ làm chậm insert và tóm bộ nhớt.",
+      "normalized_transcript": "Theo em thì Indies trong MySQL giống như là một luật sách giúp câu lệnh SELECT tìm nhanh hơn. Nhưng tạo nhiều quá sẽ làm chậm insert và tóm bộ nhớt.",
+      "segments_count": 2,
+      "first_segment_start_sec": 0.15,
+      "first_segment_end_sec": 11.15,
+      "last_segment_end_sec": 17.15,
+      "warnings": [],
+      "term_hits": {
+        "Index": false,
+        "MySQL": true,
+        "SELECT": true,
+        "INSERT": true
+      },
+      "terms_matched": 3,
+      "terms_total": 4,
+      "warm_latency_ms": 1655.27
+    },
+    "with_prompt": {
+      "transcript": "Theo em thì INS trong MySQL giống như là một lục sách giúp câu lệnh SELEX tìm nhanh hơn. Nhưng tạo nhiều quá sẽ làm chậm insert và tốn bộ nhớt.",
+      "normalized_transcript": "Theo em thì INS trong MySQL giống như là một lục sách giúp câu lệnh SELEX tìm nhanh hơn. Nhưng tạo nhiều quá sẽ làm chậm insert và tốn bộ nhớt.",
+      "segments_count": 2,
+      "first_segment_start_sec": 0.15,
+      "first_segment_end_sec": 11.15,
+      "last_segment_end_sec": 17.15,
+      "warnings": [],
+      "term_hits": {
+        "Index": false,
+        "MySQL": true,
+        "SELECT": false,
+        "INSERT": true
+      },
+      "terms_matched": 2,
+      "terms_total": 4,
+      "warm_latency_ms": 1602.73
+    },
+    "status": "OK"
+  },
+  {
+    "model_name": "openai/whisper-medium",
+    "device": "cuda",
+    "fp16_used": true,
+    "audio_duration_sec": 18.112,
+    "first_load_and_infer_ms": 134412.14,
+    "vram_peak_allocated_mb": 2228.41,
+    "vram_peak_reserved_mb": 2366.0,
+    "without_prompt": {
+      "transcript": "Theo em thì index trong MySQL giống như là một luật sách giúp câu lệnh select tìm nhanh hơn Nhân tạo nhiều quá sẽ làm chậm insert và tốn bộ nhớt",
+      "normalized_transcript": "Theo em thì index trong MySQL giống như là một luật sách giúp câu lệnh select tìm nhanh hơn Nhân tạo nhiều quá sẽ làm chậm insert và tốn bộ nhớt",
+      "segments_count": 2,
+      "first_segment_start_sec": 0.15,
+      "first_segment_end_sec": 11.15,
+      "last_segment_end_sec": 17.15,
+      "warnings": [],
+      "term_hits": {
+        "Index": true,
+        "MySQL": true,
+        "SELECT": true,
+        "INSERT": true
+      },
+      "terms_matched": 4,
+      "terms_total": 4,
+      "warm_latency_ms": 2964.97
+    },
+    "with_prompt": {
+      "transcript": "Nhân tạo nhiều quá sẽ làm chậm insert và tốn bổ nhớt",
+      "normalized_transcript": "Nhân tạo nhiều quá sẽ làm chậm insert và tốn bổ nhớt",
+      "segments_count": 1,
+      "first_segment_start_sec": 0.15,
+      "first_segment_end_sec": 4.15,
+      "last_segment_end_sec": 4.15,
+      "warnings": [],
+      "term_hits": {
+        "Index": false,
+        "MySQL": false,
+        "SELECT": false,
+        "INSERT": true
+      },
+      "terms_matched": 1,
+      "terms_total": 4,
+      "warm_latency_ms": 1386.26
+    },
+    "status": "OK"
+  }
+]
