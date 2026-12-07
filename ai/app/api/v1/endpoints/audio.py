@@ -10,6 +10,8 @@ Chức năng chính:
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
 
 from app.pipelines.asr.base import BaseASRAdapter
 from app.schemas.audio import (
@@ -23,9 +25,34 @@ from app.services.audio_service import (
     get_asr_adapter,
     get_audio_processing_service,
 )
+from app.services.tts_service import TtsService, get_tts_service
 
 speech_router = APIRouter(prefix="/speech", tags=["Speech & Audio Analysis"])
 audio_router = APIRouter(prefix="/audio", tags=["Speech & Audio Analysis"])
+
+
+class SpeechSynthesizeRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1500)
+    voice: str | None = Field(default="vi-VN-HoaiMyNeural", max_length=64)
+    rate: str | None = Field(default="+0%", max_length=16)
+
+
+@speech_router.post(
+    "/synthesize",
+    summary="Chuyển câu hỏi thành giọng đọc Neural song ngữ Việt-Anh (Edge TTS MP3)",
+    responses={200: {"content": {"audio/mpeg": {}}}},
+)
+async def synthesize_speech(
+    payload: SpeechSynthesizeRequest,
+    tts_service: TtsService = Depends(get_tts_service),
+) -> Response:
+    """Sinh audio MP3 bằng Microsoft Edge Neural TTS hỗ trợ phát âm thuật ngữ IT tiếng Anh tự nhiên."""
+    audio_bytes = await tts_service.synthesize_mp3(
+        payload.text,
+        voice=payload.voice,
+        rate=payload.rate,
+    )
+    return Response(content=audio_bytes, media_type="audio/mpeg")
 
 
 @speech_router.post(
