@@ -1,6 +1,249 @@
 'use client';
+
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Activity, ArrowRight, BookOpen, CheckCircle2, Clock3, FileQuestion, Plus, Tags, Users } from 'lucide-react';
-import { AppShell, Badge, Card, EmptyState, PageHeading, PrimaryButton, SecondaryButton } from '@/components/layout/AppShell';
-const pending=[{id:'QB-1048',q:'Giải thích cách hoạt động của transaction isolation trong SQL.',topic:'Database',role:'Backend Developer',author:'AI-generated',date:'10/10/2026'},{id:'QB-1047',q:'Bạn xử lý refresh token và thu hồi phiên đăng nhập như thế nào?',topic:'API & Backend',role:'Backend Developer',author:'Content team',date:'09/10/2026'},{id:'QB-1046',q:'Khi nào nên sử dụng message queue trong kiến trúc hệ thống?',topic:'System Design',role:'Full-stack Developer',author:'AI-generated',date:'09/10/2026'}];
-export default function AdminDashboardPage(){const router=useRouter();return <AppShell active="/admin" admin title="Tổng quan quản trị" description="Theo dõi Question Bank, danh mục IT và công việc cần kiểm duyệt." action={<PrimaryButton href="/admin/questions/new"><Plus size={15}/> Thêm câu hỏi</PrimaryButton>}><PageHeading eyebrow="ADMIN WORKSPACE" title="Tổng quan quản trị" description="Ưu tiên chất lượng dữ liệu câu hỏi và các tác vụ đang chờ xử lý."/><div className="mb-5 rounded-xl border border-[#F1DDAA] bg-[#FFFBED] px-4 py-3 text-xs text-[#896B20]">Dữ liệu bên dưới là mẫu minh họa cho giao diện quản trị. Các thay đổi chưa được lưu vào backend.</div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{t:'Tổng câu hỏi',v:'1,284',s:'Question Bank',i:FileQuestion},{t:'Đang hoạt động',v:'1,106',s:'ACTIVE',i:CheckCircle2},{t:'Chờ kiểm duyệt',v:'24',s:'Cần xử lý',i:Clock3},{t:'Danh mục IT',v:'38',s:'Fields · Positions · Topics',i:Tags}].map(k=>{const I=k.i;return <Card key={k.t}><div className="flex items-start justify-between"><p className="text-xs text-[#8793AD]">{k.t}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EEF1FF] text-[#4557DB]"><I size={18}/></span></div><b className="mt-3 block text-3xl">{k.v}</b><p className="mt-2 text-[10px] text-[#8793AD]">{k.s}</p></Card>})}</div><div className="mt-5 grid gap-5 xl:grid-cols-[1.4fr_1fr]"><Card className="!p-0"><div className="flex items-center justify-between p-5"><div><h3 className="font-bold">Câu hỏi chờ kiểm duyệt</h3><p className="mt-1 text-xs text-[#8793AD]">Xem nội dung trước khi đưa vào Question Bank.</p></div><button onClick={()=>router.push('/admin/review')} className="text-xs font-semibold text-[#4557DB]">Xem tất cả <ArrowRight size={13} className="inline"/></button></div><div className="divide-y divide-[#E9EDF7]">{pending.map(q=><div key={q.id} className="flex items-start gap-3 px-5 py-4"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFF5DE] text-[#9B6B0B]"><Clock3 size={17}/></span><div className="min-w-0 flex-1"><p className="text-xs font-semibold leading-5">{q.q}</p><p className="mt-1 text-[10px] text-[#8793AD]">{q.id} · {q.topic} · {q.author}</p></div><button onClick={()=>router.push('/admin/review')} className="shrink-0 rounded-lg border border-[#DFE6F5] px-3 py-2 text-[10px] font-semibold hover:bg-[#F7F9FF]">Review</button></div>)}</div><div className="border-t border-[#E9EDF7] p-4"><SecondaryButton className="w-full" href="/admin/questions">Quản lý Question Bank <ArrowRight size={14}/></SecondaryButton></div></Card><Card><h3 className="font-bold">Hoạt động gần đây</h3><div className="mt-5 space-y-5">{[{t:'Câu hỏi mới được gửi kiểm duyệt',d:'QB-1048 · Database',time:'10 phút trước',color:'bg-[#EEF1FF] text-[#4557DB]'},{t:'Chủ đề API & Backend được cập nhật',d:'Danh mục IT',time:'Hôm qua',color:'bg-[#E8F7F7] text-[#228A96]'},{t:'Câu hỏi QB-1039 đã được phê duyệt',d:'Question Review',time:'Hôm qua',color:'bg-[#E7F7F1] text-[#168267]'}].map(x=><div key={x.t} className="flex gap-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${x.color}`}><Activity size={16}/></span><div className="min-w-0 flex-1"><p className="text-xs font-semibold leading-5">{x.t}</p><p className="mt-1 text-[10px] text-[#8793AD]">{x.d}</p><p className="mt-1 text-[10px] text-[#A0AAC0]">{x.time}</p></div></div>)}</div><div className="mt-6 grid gap-2"><PrimaryButton className="w-full" href="/admin/questions/new"><Plus size={14}/> Tạo câu hỏi mới</PrimaryButton><SecondaryButton className="w-full" href="/admin/catalog"><Tags size={14}/> Quản lý danh mục IT</SecondaryButton><SecondaryButton className="w-full" href="/admin/users"><Users size={14}/> Quản lý người dùng</SecondaryButton></div></Card></div></AppShell>}
+import {
+  AlertTriangle,
+  ArrowRight,
+  Clock3,
+  FileQuestion,
+  Loader2,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Tags,
+  Users,
+} from 'lucide-react';
+import {
+  AppShell,
+  Badge,
+  Card,
+  EmptyState,
+  PageHeading,
+  PrimaryButton,
+  SecondaryButton,
+} from '@/components/layout/AppShell';
+import { apiClient, ApiError } from '@/lib/apiClient';
+import type {
+  PageResponse,
+  PositionItem,
+  QuestionItem,
+  TopicItem,
+  UserProfile,
+} from '@/lib/types';
+
+interface AdminSummary {
+  totalQuestions: number;
+  pendingReviewCount: number;
+  totalUsers: number;
+  positionsCount: number;
+  topicsCount: number;
+  pendingItems: QuestionItem[];
+}
+
+function formatDifficulty(difficulty?: string | null): string {
+  switch (difficulty) {
+    case 'EASY':
+      return 'Dễ';
+    case 'MEDIUM':
+      return 'Trung bình';
+    case 'HARD':
+      return 'Khó';
+    default:
+      return difficulty || '—';
+  }
+}
+
+export default function AdminDashboardPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [summary, setSummary] = useState<AdminSummary>({
+    totalQuestions: 0,
+    pendingReviewCount: 0,
+    totalUsers: 0,
+    positionsCount: 0,
+    topicsCount: 0,
+    pendingItems: [],
+  });
+
+  const loadSummary = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [questionsPage, reviewPage, usersPage, positions, topics] = await Promise.all([
+        apiClient.get<PageResponse<QuestionItem>>('/admin/questions?page=0&size=1'),
+        apiClient.get<PageResponse<QuestionItem>>('/admin/review/queue?page=0&size=5'),
+        apiClient.get<PageResponse<UserProfile>>('/admin/users?page=0&size=1'),
+        apiClient.get<PositionItem[]>('/catalog/positions'),
+        apiClient.get<TopicItem[]>('/catalog/topics'),
+      ]);
+
+      setSummary({
+        totalQuestions: questionsPage?.totalElements ?? 0,
+        pendingReviewCount: reviewPage?.totalElements ?? 0,
+        totalUsers: usersPage?.totalElements ?? 0,
+        positionsCount: Array.isArray(positions) ? positions.length : 0,
+        topicsCount: Array.isArray(topics) ? topics.length : 0,
+        pendingItems: Array.isArray(reviewPage?.items) ? reviewPage.items : [],
+      });
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : 'Không thể tải dữ liệu tổng quan quản trị.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSummary();
+  }, [loadSummary]);
+
+  const kpis = [
+    {
+      title: 'Tổng câu hỏi',
+      value: summary.totalQuestions.toLocaleString('vi-VN'),
+      sub: 'Ngân hàng câu hỏi',
+      icon: FileQuestion,
+      iconStyle: 'bg-[#EEF1FF] text-[#4557DB]',
+    },
+    {
+      title: 'Chờ kiểm duyệt',
+      value: summary.pendingReviewCount.toLocaleString('vi-VN'),
+      sub: 'Đang chờ xử lý',
+      icon: Clock3,
+      iconStyle: 'bg-[#FFF5DE] text-[#B7791F]',
+    },
+    {
+      title: 'Người dùng',
+      value: summary.totalUsers.toLocaleString('vi-VN'),
+      sub: 'Tài khoản hệ thống',
+      icon: Users,
+      iconStyle: 'bg-[#E8F7F7] text-[#228A96]',
+    },
+    {
+      title: 'Danh mục IT',
+      value: `${summary.positionsCount} vị trí · ${summary.topicsCount} chủ đề`,
+      sub: 'Đang hoạt động',
+      icon: Tags,
+      iconStyle: 'bg-[#E7F7F1] text-[#168267]',
+      compactValue: true,
+    },
+  ];
+
+  return (
+    <AppShell
+      active="/admin"
+      admin
+      title="Tổng quan quản trị"
+      action={
+        <PrimaryButton href="/admin/questions/new">
+          <Plus size={15} /> Thêm câu hỏi
+        </PrimaryButton>
+      }
+    >
+      <PageHeading
+        title="Tổng quan quản trị"
+        description="Theo dõi ngân hàng câu hỏi, danh mục IT và các tác vụ kiểm duyệt đang chờ xử lý."
+      >
+        <SecondaryButton onClick={() => void loadSummary()} disabled={loading}>
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Làm mới
+        </SecondaryButton>
+      </PageHeading>
+
+      {error && (
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#F3CDD2] bg-[#FFF0F1] px-4 py-3 text-xs text-[#C94C5C]">
+          <AlertTriangle size={15} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <Card
+              key={kpi.title}
+              className="transition duration-200 hover:-translate-y-0.5 hover:border-[#C5D1F0] hover:shadow-[0_8px_22px_rgba(24,34,63,.06)]"
+            >
+              <div className="flex items-start justify-between">
+                <p className="text-xs font-medium text-[#8793AD]">{kpi.title}</p>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl ${kpi.iconStyle}`}>
+                  <Icon size={18} />
+                </span>
+              </div>
+              <b
+                className={`mt-3 block tracking-tight text-[#18223F] ${
+                  kpi.compactValue ? 'text-xl leading-9' : 'text-3xl'
+                }`}
+              >
+                {loading ? <Loader2 size={22} className="animate-spin text-[#4557DB]" /> : kpi.value}
+              </b>
+              <p className="mt-2 text-[11px] text-[#8793AD]">{kpi.sub}</p>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="mt-5">
+        <Card className="!p-0 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#E9EDF7] p-5">
+            <div>
+              <h2 className="text-base font-bold text-[#18223F]">Câu hỏi chờ kiểm duyệt</h2>
+              <p className="mt-1 text-xs text-[#8793AD]">
+                Xem nội dung và thông tin phân loại trước khi phê duyệt vào ngân hàng câu hỏi.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/admin/review')}
+              className="shrink-0 text-xs font-semibold text-[#4557DB] hover:underline"
+            >
+              Xem tất cả <ArrowRight size={13} className="inline" />
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-xs text-[#657493]">
+              <Loader2 size={16} className="animate-spin text-[#4557DB]" />
+              Đang tải hàng chờ kiểm duyệt...
+            </div>
+          ) : summary.pendingItems.length === 0 ? (
+            <EmptyState
+              icon={ShieldCheck}
+              title="Không có câu hỏi chờ kiểm duyệt"
+              description="Tất cả câu hỏi đóng góp hiện đã được xử lý."
+            />
+          ) : (
+            <div className="divide-y divide-[#E9EDF7]">
+              {summary.pendingItems.map((q) => (
+                <div key={q.id} className="flex items-start gap-3 px-5 py-4">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFF5DE] text-[#9B6B0B]">
+                    <Clock3 size={17} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-xs font-semibold leading-5">{q.questionText}</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#8793AD]">
+                      <span>{q.questionCode || `#${q.id}`}</span>
+                      <span>·</span>
+                      <Badge tone="gray">{formatDifficulty(q.difficulty)}</Badge>
+                      {q.contributorName && <span>· {q.contributorName}</span>}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/admin/review')}
+                    className="shrink-0 rounded-lg border border-[#DFE6F5] px-3 py-2 text-[11px] font-semibold text-[#18223F] transition hover:bg-[#F7F9FF]"
+                  >
+                    Kiểm duyệt
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
