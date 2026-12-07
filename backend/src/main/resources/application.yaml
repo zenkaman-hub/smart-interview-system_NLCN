@@ -42,7 +42,7 @@ app:
     base-url: ${AI_SERVICE_BASE_URL:http://localhost:8000}
     internal-api-key: ${AI_INTERNAL_API_KEY:dev-internal-key}
     connect-timeout-ms: ${AI_CONNECT_TIMEOUT_MS:5000}
-    read-timeout-ms: ${AI_READ_TIMEOUT_MS:60000}
+    read-timeout-ms: ${AI_READ_TIMEOUT_MS:180000}
   storage:
     root-dir: ${STORAGE_ROOT:../storage}
     cv-dir: ${STORAGE_CV_DIR:../storage/cvs}

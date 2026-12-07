@@ -295,7 +295,13 @@ class PhoWhisperAdapter(BaseASRAdapter):
         if language:
             generate_kwargs["language"] = language
 
-        prompt_ids = self._build_prompt_ids(initial_prompt, resolved_device)
+        # HuggingFace chunked Whisper (>28s) raises RuntimeError/ValueError with prompt_ids;
+        # only attach prompt_ids for short single-chunk clips and always fallback cleanly on any error.
+        prompt_ids = (
+            self._build_prompt_ids(initial_prompt, resolved_device)
+            if duration_sec <= 28.0
+            else None
+        )
         if prompt_ids is not None:
             generate_kwargs["prompt_ids"] = prompt_ids
 
@@ -306,8 +312,10 @@ class PhoWhisperAdapter(BaseASRAdapter):
                     return_timestamps=True,
                     generate_kwargs=generate_kwargs,
                 )
-            except (TypeError, ValueError) as param_exc:
-                # Fallback 1: bỏ prompt_ids nếu model không hỗ trợ prompt_ids kết hợp timestamps
+            except Exception as param_exc:
+                if _is_cuda_oom(param_exc):
+                    raise
+                # Fallback 1: bỏ prompt_ids nếu model/pipeline không hỗ trợ prompt_ids kết hợp timestamps
                 if "prompt_ids" in generate_kwargs:
                     logger.warning(
                         "Suy luận ASR với prompt_ids gặp lỗi (%s); thử lại không dùng prompt_ids.",
@@ -320,8 +328,12 @@ class PhoWhisperAdapter(BaseASRAdapter):
                             return_timestamps=True,
                             generate_kwargs=fallback_kwargs,
                         )
-                    except (TypeError, ValueError):
-                        pass
+                    except Exception as retry_exc:
+                        if _is_cuda_oom(retry_exc):
+                            raise
+
+                if not isinstance(param_exc, (TypeError, ValueError)):
+                    raise
 
                 logger.warning(
                     "Suy luận ASR với timestamps/generate_kwargs gặp lỗi tham số (%s); thử fallback cơ bản.",

@@ -68,12 +68,15 @@ def extract_pitch_features(
 
     import librosa  # type: ignore[import-not-found]
 
-    frame_length = min(2048, max(512, 2 ** int(math.floor(math.log2(len(waveform))))))
-    hop_length = max(128, frame_length // 8)
+    # Cap pitch analysis window to 25s and use 64ms hop for long clips so librosa.pyin stays fast (<2s)
+    max_pitch_samples = int(sample_rate * 25.0)
+    pitch_wave = waveform[:max_pitch_samples] if len(waveform) > max_pitch_samples else waveform
+    frame_length = min(2048, max(512, 2 ** int(math.floor(math.log2(len(pitch_wave))))))
+    hop_length = max(256, frame_length // 2) if duration_sec >= 5.0 else max(128, frame_length // 4)
 
     try:
         f0, voiced_flag, _ = librosa.pyin(
-            waveform.astype(np.float32, copy=False),
+            pitch_wave.astype(np.float32, copy=False),
             fmin=fmin_hz,
             fmax=min(fmax_hz, sample_rate / 2.0 - 1.0),
             sr=sample_rate,

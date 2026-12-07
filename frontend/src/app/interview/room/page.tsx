@@ -543,7 +543,9 @@ function InterviewRoomContent() {
         setNotice(
           asrText
             ? 'Đã chuyển giọng nói thành văn bản. Bạn có thể rà soát và chỉnh sửa nhỏ trước khi lưu.'
-            : 'Đã tải bản ghi âm lên nhưng chưa trích xuất được văn bản. Bạn có thể tự nhập câu trả lời ở ô bên dưới.'
+            : res?.warning
+              ? `Đã tải bản ghi âm lên nhưng chưa trích xuất được văn bản (${res.warning}). Bạn có thể tự nhập câu trả lời ở ô bên dưới.`
+              : 'Đã tải bản ghi âm lên nhưng chưa trích xuất được văn bản. Bạn có thể tự nhập câu trả lời ở ô bên dưới.'
         );
       } catch (uploadErr) {
         setError(
