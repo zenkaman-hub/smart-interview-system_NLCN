@@ -117,7 +117,13 @@ def _build_static_report_system_prompt() -> str:
         "(c) Giao tiếp & mạch lạc. TUYỆT ĐỐI KHÔNG suy diễn tính cách hay tâm lý (`personality_label`).\n"
         "3. Lộ trình ôn tập (`study_roadmap`) phải bám sát các khái niệm `MISSING` / `PARTIAL` và các câu điểm thấp, "
         "xếp độ ưu tiên `HIGH`, `MEDIUM`, `LOW` kèm hành động thực tế.\n"
-        "4. Mọi nhận xét phải dựa trên dữ liệu đầu vào, ngắn gọn, mang tính xây dựng bằng tiếng Việt.\n\n"
+        "4. Mọi nhận xét phải dựa trên dữ liệu đầu vào, ngắn gọn, mang tính xây dựng bằng tiếng Việt.\n"
+        "5. NGÔN NGỮ & CHỐNG LỘ TÊN BIẾN KỸ THUẬT: Viết 100% bằng TIẾNG VIỆT tự nhiên dành cho người dùng cuối "
+        "(chỉ giữ nguyên tên thuật ngữ CNTT chuyên ngành). TUYỆT ĐỐI KHÔNG viết cả câu bằng tiếng Anh và "
+        "TUYỆT ĐỐI KHÔNG nhắc tên biến/key JSON nội bộ trong nội dung phản hồi (CẤM xuất hiện các từ như "
+        "`missing_concepts_across_session`, `partial_concepts_across_session`, `score_summary_locked`, "
+        "`evaluated_answers`, `gate_decision`, `delivery_metrics`, `component_scores`, `study_roadmap`). "
+        "Thay vì nhắc tên biến, hãy liệt kê trực tiếp tên các khái niệm/chủ đề cụ thể cần ôn tập.\n\n"
         "ĐỊNH DẠNG ĐẦU RA: Trả về DUY NHẤT một đối tượng JSON hợp lệ:\n"
         "{\n"
         '  "overall_summary": "tóm tắt tổng quan phiên phỏng vấn",\n'
@@ -197,7 +203,8 @@ def _build_dynamic_report_user_prompt(
     return (
         "DỮ LIỆU KẾT QUẢ PHIÊN PHỎNG VẤN ĐÃ CHẤM (KHÔNG ĐƯỢC SỬA ĐIỂM):\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n\n"
-        "Hãy tổng hợp điểm mạnh, điểm yếu và lộ trình ôn tập theo đúng JSON schema."
+        "Hãy tổng hợp điểm mạnh, điểm yếu và lộ trình ôn tập theo đúng JSON schema. "
+        "Viết toàn bộ nhận xét bằng tiếng Việt tự nhiên và không nhắc bất kỳ tên biến JSON kỹ thuật nào."
     )
 
 
